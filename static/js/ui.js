@@ -1,16 +1,28 @@
 /**
- * Lighting Booth Console UI (Single-Act Playbill, Dimmer channels, Gobo Slots, Gobo Case).
- * - Displays ONLY the current cue in the top Playbill bar (preserving discovery of future plays).
- * - Compact vertical gobo slot layout (SVG preview on top + 4-button action bar beneath)
- *   so 2-slot lamps (and future Gel slots) fit cleanly with zero overflow.
+ * Lighting Booth Console UI (Single-Act Playbill, Dimmer channels, Gobo Slots,
+ * Subtractive Gel Slots, Gobo Case & Gel Folio).
+ * - Displays ONLY the current cue in the top Playbill bar (preserving discovery).
+ * - Fixed-width gobo slots (104px) and gel slots (60px) so lamp cards fit snugly
+ *   with zero stretching and zero overflow across both Act I and Act II.
  */
 
 import {
+  COLOR_NAMES,
   LIGHT_HEX,
   DEPTH_LABELS,
   DEPTH_SHORT,
   transformPattern,
 } from "./engine.js";
+
+const CHANNEL_PIPS = {
+  1: "R",
+  2: "G",
+  3: "R·G",
+  4: "B",
+  5: "R·B",
+  6: "G·B",
+  7: "R·G·B",
+};
 
 /** Build crisp SVG stencil icon for a gobo pattern. */
 export function buildGoboSvg(pattern, colorHex = "#f5d796", sizePx = 42) {
@@ -33,10 +45,20 @@ export function buildGoboSvg(pattern, colorHex = "#f5d796", sizePx = 42) {
   </svg>`;
 }
 
+/** Build glowing translucent theater gel slide preview. */
+function buildGelSwatchHtml(colorMask, small = false) {
+  const hex = LIGHT_HEX[colorMask] || "#ffffff";
+  const pips = CHANNEL_PIPS[colorMask] || "";
+  return `<div class="gel-swatch${small ? " small" : ""}" style="--gel-color:${hex}">
+    <span class="gel-pips">${pips}</span>
+  </div>`;
+}
+
 export class BoothUI {
   constructor(callbacks) {
     this.cb = callbacks;
     this.pickedGoboId = null;
+    this.pickedGelId = null;
 
     this.els = {
       prevCueBtn: document.getElementById("prevCueBtn"),
@@ -56,6 +78,8 @@ export class BoothUI {
       closeHelpBtn: document.getElementById("closeHelpBtn"),
       dimmerRack: document.getElementById("dimmerRack"),
       goboTray: document.getElementById("goboTray"),
+      gelPanel: document.getElementById("gelPanel"),
+      gelTray: document.getElementById("gelTray"),
       curtainOverlay: document.getElementById("curtainOverlay"),
       curtainTitle: document.getElementById("curtainTitle"),
       curtainStats: document.getElementById("curtainStats"),
@@ -82,8 +106,13 @@ export class BoothUI {
     this.els.replayCueBtn.addEventListener("click", () => this.cb.onReset());
   }
 
-  clearPickedGobo() {
+  clearPicked() {
     this.pickedGoboId = null;
+    this.pickedGelId = null;
+  }
+
+  clearPickedGobo() {
+    this.clearPicked();
   }
 
   /** Display ONLY the current cue (never spoils future undiscovered plays). */
@@ -127,38 +156,53 @@ export class BoothUI {
   renderConsole(level, lampStates, evaluation, selectedLamp, selectedSlot) {
     const goboMap = {};
     for (const g of level.gobos) goboMap[g.id] = g;
+    const gelMap = {};
+    for (const g of level.gels || []) gelMap[g.id] = g;
 
-    const placedLocation = {};
+    const placedGoboLoc = {};
+    const placedGelLoc = {};
     lampStates.forEach((st, li) => {
       st.slots.forEach((sl, si) => {
-        if (sl) placedLocation[sl.goboId] = { lampIndex: li, slotIndex: si };
+        if (sl) placedGoboLoc[sl.goboId] = { lampIndex: li, slotIndex: si };
+      });
+      (st.gels || []).forEach((gid, gi) => {
+        if (gid) placedGelLoc[gid] = { lampIndex: li, gelSlotIndex: gi };
       });
     });
-
-    const hasAnyMultiSlot = level.lamps.some((l) => l.goboSlots >= 2);
-    const hasAnyGelSlots = level.lamps.some((l) => (l.gelSlots || 0) > 0);
-    this.els.dimmerRack.classList.toggle("multi-slot-rack", hasAnyMultiSlot);
-    this.els.dimmerRack.classList.toggle("gel-slot-rack", hasAnyGelSlots);
 
     // 1. Render Dimmer & Spotlight Channels
     this.els.dimmerRack.innerHTML = "";
     level.lamps.forEach((lamp, li) => {
       const st = lampStates[li];
       const proj = evaluation.lampProjections[li];
-      const colHex = LIGHT_HEX[proj.color] || "#888";
+      const colHex = proj.color > 0 ? LIGHT_HEX[proj.color] : "#ef4444";
       const stop = lamp.stops[st.stopIndex];
       const isSelected = li === selectedLamp;
+      const gelSlotCount = lamp.gelSlots || 0;
+      const isBlocked = st.on && proj.color === 0;
 
       const card = document.createElement("div");
       card.className = `lamp-channel${isSelected ? " selected" : ""}${!st.on ? " is-off" : ""}${
-        lamp.goboSlots >= 2 ? " has-multi-slots" : ""
-      }${(lamp.gelSlots || 0) > 0 ? " has-gels" : ""}`;
+        isBlocked ? " is-blocked" : ""
+      }`;
       card.style.setProperty("--lamp-color", colHex);
 
       card.addEventListener("click", (e) => {
         if (e.target.closest("button")) return;
         this.cb.onSelectLamp(li);
       });
+
+      const baseHex = LIGHT_HEX[lamp.baseColor] || "#ffffff";
+      const colorFlowHtml =
+        gelSlotCount > 0
+          ? `<span class="color-flow" title="Bulb ${COLOR_NAMES[lamp.baseColor]} filtered to ${
+              proj.color > 0 ? COLOR_NAMES[proj.color] : "Blocked"
+            }"><i class="dot" style="background:${baseHex}"></i>→${
+              proj.color > 0
+                ? `<i class="dot" style="background:${colHex}"></i><span>${COLOR_NAMES[proj.color]}</span>`
+                : `<span class="blocked-txt">Blocked</span>`
+            }</span>`
+          : "";
 
       const head = document.createElement("div");
       head.className = "lamp-head";
@@ -167,7 +211,7 @@ export class BoothUI {
           <span class="lamp-num" style="border-color:${colHex}">${li + 1}</span>
           <div class="lamp-meta">
             <span class="lamp-name">${lamp.name}</span>
-            <span class="lamp-stop-tag">${stop.label || DEPTH_LABELS[stop.depth]} · ${DEPTH_SHORT[stop.depth]}</span>
+            <span class="lamp-stop-tag">${stop.label || DEPTH_LABELS[stop.depth]} · ${DEPTH_SHORT[stop.depth]} ${colorFlowHtml}</span>
           </div>
         </div>
       `;
@@ -187,7 +231,7 @@ export class BoothUI {
       const body = document.createElement("div");
       body.className = "lamp-body";
 
-      // Compact rail directional pad
+      // Rail step buttons
       const nav = document.createElement("div");
       nav.className = "rail-nav";
       const hasHoriz = new Set(lamp.stops.map((s) => s.cx)).size > 1;
@@ -246,7 +290,7 @@ export class BoothUI {
       }
       body.appendChild(nav);
 
-      // Gobo slots (vertical card: SVG on top + 4-icon bar below -> never overflows!)
+      // Gobo slots
       const slotsWrap = document.createElement("div");
       slotsWrap.className = "gobo-slots";
 
@@ -299,7 +343,7 @@ export class BoothUI {
           preview.className = "slot-preview";
           preview.draggable = true;
           preview.title = `${gobo.name} (Slot ${si + 1}) — Drag to move or use R/H/V`;
-          preview.innerHTML = buildGoboSvg(tpat, colHex, 38);
+          preview.innerHTML = buildGoboSvg(tpat, proj.color > 0 ? colHex : "#94847a", 38);
           preview.addEventListener("dragstart", (e) => {
             e.dataTransfer.setData(
               "application/json",
@@ -338,14 +382,78 @@ export class BoothUI {
 
       body.appendChild(slotsWrap);
 
-      // Reserved Gel rack container (renders cleanly when Act II levels include gelSlots > 0)
-      if ((lamp.gelSlots || 0) > 0) {
+      // Subtractive Gel Slots (Act II)
+      if (gelSlotCount > 0) {
         const gelWrap = document.createElement("div");
         gelWrap.className = "gel-slots";
-        for (let gi = 0; gi < lamp.gelSlots; gi++) {
+
+        for (let gi = 0; gi < gelSlotCount; gi++) {
+          const gelId = (st.gels || [])[gi] || null;
+          const gel = gelId ? gelMap[gelId] : null;
           const gelSlot = document.createElement("div");
-          gelSlot.className = "gel-slot empty";
-          gelSlot.innerHTML = `<span class="slot-empty-label">Gel ${gi + 1}</span>`;
+          const canDropGel = !!this.pickedGelId;
+          gelSlot.className = `gel-slot${gel ? " filled" : " empty"}${canDropGel ? " drop-ready" : ""}`;
+
+          gelSlot.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            gelSlot.classList.add("drag-over");
+          });
+          gelSlot.addEventListener("dragleave", () => gelSlot.classList.remove("drag-over"));
+          gelSlot.addEventListener("drop", (e) => {
+            e.preventDefault();
+            gelSlot.classList.remove("drag-over");
+            const raw = e.dataTransfer.getData("application/json");
+            if (!raw) return;
+            try {
+              const payload = JSON.parse(raw);
+              if (payload.type === "tray-gel") {
+                this.cb.onPlaceGel(payload.gelId, li, gi);
+              } else if (payload.type === "slot-gel") {
+                this.cb.onMoveSlotGel(payload.lampIndex, payload.gelSlotIndex, li, gi);
+              }
+            } catch {}
+          });
+
+          gelSlot.addEventListener("click", (e) => {
+            if (e.target.closest("button")) return;
+            e.stopPropagation();
+            if (this.pickedGelId) {
+              const id = this.pickedGelId;
+              this.pickedGelId = null;
+              this.cb.onPlaceGel(id, li, gi);
+            } else {
+              this.cb.onSelectLamp(li);
+            }
+          });
+
+          if (gel) {
+            const dragWrap = document.createElement("div");
+            dragWrap.className = "gel-slot-inner";
+            dragWrap.draggable = true;
+            dragWrap.title = `${gel.name} (${COLOR_NAMES[gel.color]} · ${CHANNEL_PIPS[gel.color]}) — Drag to move`;
+            dragWrap.innerHTML = `${buildGelSwatchHtml(gel.color, true)}<span class="gel-slot-name">${COLOR_NAMES[gel.color]}</span>`;
+            dragWrap.addEventListener("dragstart", (e) => {
+              e.dataTransfer.setData(
+                "application/json",
+                JSON.stringify({ type: "slot-gel", lampIndex: li, gelSlotIndex: gi })
+              );
+            });
+            gelSlot.appendChild(dragWrap);
+
+            const rmBtn = document.createElement("button");
+            rmBtn.type = "button";
+            rmBtn.className = "tool-btn danger gel-rm";
+            rmBtn.title = "Remove Gel";
+            rmBtn.textContent = "×";
+            rmBtn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              this.cb.onRemoveGel(li, gi);
+            });
+            gelSlot.appendChild(rmBtn);
+          } else {
+            gelSlot.innerHTML = `<span class="slot-empty-label">Gel ${gi + 1}<br/><small>Clear</small></span>`;
+          }
+
           gelWrap.appendChild(gelSlot);
         }
         body.appendChild(gelWrap);
@@ -358,7 +466,7 @@ export class BoothUI {
     // 2. Render Gobo Case (Tray)
     this.els.goboTray.innerHTML = "";
     level.gobos.forEach((gobo) => {
-      const loc = placedLocation[gobo.id];
+      const loc = placedGoboLoc[gobo.id];
       const isPicked = this.pickedGoboId === gobo.id;
       const card = document.createElement("div");
       card.className = `tray-card${loc ? " in-use" : ""}${isPicked ? " picked" : ""}`;
@@ -368,18 +476,17 @@ export class BoothUI {
         : `${gobo.name} — Drag onto a lamp slot, click to pick, or double-click to slot`;
 
       const badgeText = loc ? `Lamp ${loc.lampIndex + 1}` : `${gobo.size}×${gobo.size}`;
-      const tint = loc
-        ? LIGHT_HEX[evaluation.lampProjections[loc.lampIndex].color]
-        : "#f2ca78";
+      const locColor = loc ? evaluation.lampProjections[loc.lampIndex].color : 0;
+      const tint = loc ? (locColor > 0 ? LIGHT_HEX[locColor] : "#94847a") : "#f2ca78";
 
       card.innerHTML = `
-        ${buildGoboSvg(gobo.pattern, tint, 44)}
+        ${buildGoboSvg(gobo.pattern, tint, 42)}
         <span class="tray-name">${gobo.name}</span>
         <span class="tray-meta">${badgeText}</span>
       `;
 
       card.addEventListener("dragstart", (e) => {
-        this.pickedGoboId = null;
+        this.clearPicked();
         e.dataTransfer.setData(
           "application/json",
           JSON.stringify({ type: "tray-gobo", goboId: gobo.id })
@@ -391,16 +498,69 @@ export class BoothUI {
           this.cb.onSelectSlot(loc.lampIndex, loc.slotIndex);
           return;
         }
+        this.pickedGelId = null;
         this.pickedGoboId = this.pickedGoboId === gobo.id ? null : gobo.id;
         this.cb.onUiRefresh();
       });
 
       card.addEventListener("dblclick", () => {
-        this.pickedGoboId = null;
+        this.clearPicked();
         this.cb.onQuickSlotGobo(gobo.id);
       });
 
       this.els.goboTray.appendChild(card);
     });
+
+    // 3. Render Gel Folio (shown automatically on Act II cues with gels)
+    const gels = level.gels || [];
+    if (gels.length === 0) {
+      this.els.gelPanel.classList.add("hidden");
+      this.els.gelTray.innerHTML = "";
+    } else {
+      this.els.gelPanel.classList.remove("hidden");
+      this.els.gelTray.innerHTML = "";
+      gels.forEach((gel) => {
+        const loc = placedGelLoc[gel.id];
+        const isPicked = this.pickedGelId === gel.id;
+        const card = document.createElement("div");
+        card.className = `tray-card gel-card${loc ? " in-use" : ""}${isPicked ? " picked" : ""}`;
+        card.draggable = true;
+        card.title = loc
+          ? `${gel.name} (${COLOR_NAMES[gel.color]} · ${CHANNEL_PIPS[gel.color]}) — In Lamp ${loc.lampIndex + 1}`
+          : `${gel.name} (${COLOR_NAMES[gel.color]} · ${CHANNEL_PIPS[gel.color]}) — Drag onto a gel slot or double-click`;
+
+        const badgeText = loc ? `Lamp ${loc.lampIndex + 1}` : COLOR_NAMES[gel.color];
+        card.innerHTML = `
+          ${buildGelSwatchHtml(gel.color, false)}
+          <span class="tray-name">${gel.name}</span>
+          <span class="tray-meta">${badgeText}</span>
+        `;
+
+        card.addEventListener("dragstart", (e) => {
+          this.clearPicked();
+          e.dataTransfer.setData(
+            "application/json",
+            JSON.stringify({ type: "tray-gel", gelId: gel.id })
+          );
+        });
+
+        card.addEventListener("click", () => {
+          if (loc && !this.pickedGelId) {
+            this.cb.onSelectLamp(loc.lampIndex);
+            return;
+          }
+          this.pickedGoboId = null;
+          this.pickedGelId = this.pickedGelId === gel.id ? null : gel.id;
+          this.cb.onUiRefresh();
+        });
+
+        card.addEventListener("dblclick", () => {
+          this.clearPicked();
+          this.cb.onQuickSlotGel(gel.id);
+        });
+
+        this.els.gelTray.appendChild(card);
+      });
+    }
   }
 }

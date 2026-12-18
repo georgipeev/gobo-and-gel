@@ -959,25 +959,830 @@ RAW_LEVELS: list[dict[str, Any]] = [
             },
         ],
     },
+    # ==================================================================
+    # ACT II — SUBTRACTIVE GELS, MULTI-GEL STACKING & COMBO GANTRIES
+    # ==================================================================
+    # ------------------------------------------------------------------
+    # CUE 7: THE WIZARD OF OZ — Emerald City
+    # Intro to Gels! White & Yellow lamps with 1 gel slot each.
+    # White & Emerald(G) -> Green; Yellow(R+G) & Ruby(R) -> Red; overlap -> Yellow!
+    # ------------------------------------------------------------------
+    {
+        "id": "cue-7-wizard-of-oz",
+        "cueNumber": 7,
+        "act": "Act II",
+        "playTitle": "The Wizard of Oz",
+        "sceneTitle": "Emerald City",
+        "subtitle": "Act II, Scene I — The Gel Folio Opens",
+        "briefing": (
+            "Welcome to Act II! Slot colored Gels into your spotlights to filter "
+            "their beams subtractively: a Green gel turns White light Emerald, "
+            "and a Red gel filters a Yellow lamp down to Ruby."
+        ),
+        "backdrop": "static/assets/backdrops/cue7_oz.jpg",
+        "music": "static/assets/audio/cue7_oz.wav",
+        "themeAccent": "#10b981",
+        "propsTheme": "oz",
+        "parMoves": 7,
+        "lamps": [
+            {
+                "id": "lamp-w",
+                "name": "Citadel White",
+                "baseColor": COLOR_WHITE,
+                "fixedGels": [],
+                "goboSize": 3,
+                "goboSlots": 1,
+                "gelSlots": 1,
+                "lane": 0,
+                "railType": "horizontal",
+                "stops": [
+                    {"id": "w0", "cx": 7, "cy": 7, "depth": 1, "label": "West 2"},
+                    {"id": "w1", "cx": 9, "cy": 7, "depth": 1, "label": "West 1"},
+                    {"id": "w2", "cx": 11, "cy": 7, "depth": 1, "label": "Center"},
+                    {"id": "w3", "cx": 13, "cy": 7, "depth": 1, "label": "East 1"},
+                    {"id": "w4", "cx": 15, "cy": 7, "depth": 1, "label": "East 2"},
+                ],
+            },
+            {
+                "id": "lamp-y",
+                "name": "Yellow Brick Lamp",
+                "baseColor": COLOR_YELLOW,
+                "fixedGels": [],
+                "goboSize": 3,
+                "goboSlots": 1,
+                "gelSlots": 1,
+                "lane": 1,
+                "railType": "horizontal",
+                "stops": [
+                    {"id": "y0", "cx": 9, "cy": 9, "depth": 1, "label": "West 1"},
+                    {"id": "y1", "cx": 11, "cy": 9, "depth": 1, "label": "Center-W"},
+                    {"id": "y2", "cx": 13, "cy": 9, "depth": 1, "label": "Center-E"},
+                    {"id": "y3", "cx": 15, "cy": 9, "depth": 1, "label": "East 1"},
+                    {"id": "y4", "cx": 17, "cy": 9, "depth": 1, "label": "East 2"},
+                ],
+            },
+        ],
+        "gobos": [
+            {
+                "id": "g7-spire",
+                "name": "Emerald Spire",
+                "rows": [
+                    ".#.",
+                    "###",
+                    "###",
+                ],
+            },
+            {
+                "id": "g7-road",
+                "name": "Brick Arch",
+                "rows": [
+                    "##.",
+                    ".##",
+                    "###",
+                ],
+            },
+        ],
+        "gels": [
+            {"id": "gel7-g", "name": "Emerald Gel", "color": COLOR_GREEN},
+            {"id": "gel7-r", "name": "Ruby Gel", "color": COLOR_RED},
+            {"id": "gel7-b", "name": "Sapphire Gel", "color": COLOR_BLUE},
+        ],
+        "initialState": [
+            {"stopIndex": 0, "on": True, "slots": [None], "gels": [None]},
+            {"stopIndex": 4, "on": True, "slots": [None], "gels": [None]},
+        ],
+        "solution": [
+            {
+                "stopIndex": 2,  # cx=11, cy=7
+                "on": True,
+                "slots": [{"goboId": "g7-spire", "rot": 0, "flip": False}],
+                "gels": ["gel7-g"],
+            },
+            {
+                "stopIndex": 2,  # cx=13, cy=9
+                "on": True,
+                "slots": [{"goboId": "g7-road", "rot": 0, "flip": True}],
+                "gels": ["gel7-r"],
+            },
+        ],
+    },
+    # ------------------------------------------------------------------
+    # CUE 8: CYRANO DE BERGERAC — Parisian Courtyard
+    # 3 Secondary lamps (Magenta, Cyan, Yellow) + 3 Primary gels (R, G, B).
+    # Teaches subtractive compatibility: each secondary lamp transmits only
+    # its two component channels!
+    # ------------------------------------------------------------------
+    {
+        "id": "cue-8-cyrano",
+        "cueNumber": 8,
+        "act": "Act II",
+        "playTitle": "Cyrano de Bergerac",
+        "sceneTitle": "Parisian Courtyard",
+        "subtitle": "Act II, Scene II — Ragueneau's Lanterns",
+        "briefing": (
+            "Each lamp shines a secondary blend (Magenta, Cyan, or Yellow). "
+            "Match each primary gel to a lamp that actually carries its color "
+            "channel—otherwise the beam will be blocked!"
+        ),
+        "backdrop": "static/assets/backdrops/cue8_cyrano.jpg",
+        "music": "static/assets/audio/cue8_cyrano.wav",
+        "themeAccent": "#ec4899",
+        "propsTheme": "cyrano",
+        "parMoves": 10,
+        "lamps": [
+            {
+                "id": "lamp-m",
+                "name": "Plum Magenta Lamp",
+                "baseColor": COLOR_MAGENTA,
+                "fixedGels": [],
+                "goboSize": 3,
+                "goboSlots": 1,
+                "gelSlots": 1,
+                "lane": 0,
+                "railType": "horizontal",
+                "stops": [
+                    {"id": "m0", "cx": 7, "cy": 7, "depth": 1, "label": "Left 2"},
+                    {"id": "m1", "cx": 9, "cy": 7, "depth": 1, "label": "Left 1"},
+                    {"id": "m2", "cx": 11, "cy": 7, "depth": 1, "label": "Center"},
+                    {"id": "m3", "cx": 13, "cy": 7, "depth": 1, "label": "Right 1"},
+                ],
+            },
+            {
+                "id": "lamp-c",
+                "name": "Twilight Cyan Lamp",
+                "baseColor": COLOR_CYAN,
+                "fixedGels": [],
+                "goboSize": 3,
+                "goboSlots": 1,
+                "gelSlots": 1,
+                "lane": 1,
+                "railType": "horizontal",
+                "stops": [
+                    {"id": "c0", "cx": 9, "cy": 9, "depth": 1, "label": "Left 1"},
+                    {"id": "c1", "cx": 11, "cy": 9, "depth": 1, "label": "Center-L"},
+                    {"id": "c2", "cx": 13, "cy": 9, "depth": 1, "label": "Center-R"},
+                    {"id": "c3", "cx": 15, "cy": 9, "depth": 1, "label": "Right 1"},
+                ],
+            },
+            {
+                "id": "lamp-y",
+                "name": "Bistro Yellow Lamp",
+                "baseColor": COLOR_YELLOW,
+                "fixedGels": [],
+                "goboSize": 3,
+                "goboSlots": 1,
+                "gelSlots": 1,
+                "lane": 2,
+                "railType": "horizontal",
+                "stops": [
+                    {"id": "y0", "cx": 11, "cy": 7, "depth": 1, "label": "Center-L"},
+                    {"id": "y1", "cx": 13, "cy": 7, "depth": 1, "label": "Center-R"},
+                    {"id": "y2", "cx": 15, "cy": 7, "depth": 1, "label": "Right 1"},
+                    {"id": "y3", "cx": 17, "cy": 7, "depth": 1, "label": "Right 2"},
+                ],
+            },
+        ],
+        "gobos": [
+            {
+                "id": "g8-plume",
+                "name": "White Plume",
+                "rows": [
+                    "..#",
+                    ".##",
+                    "##.",
+                ],
+            },
+            {
+                "id": "g8-balcony",
+                "name": "Roxane's Grill",
+                "rows": [
+                    "###",
+                    "#.#",
+                    "###",
+                ],
+            },
+            {
+                "id": "g8-rapier",
+                "name": "Cadet's Foil",
+                "rows": [
+                    ".#.",
+                    ".#.",
+                    "###",
+                ],
+            },
+        ],
+        "gels": [
+            {"id": "gel8-b", "name": "Cobalt Gel", "color": COLOR_BLUE},
+            {"id": "gel8-g", "name": "Mint Gel", "color": COLOR_GREEN},
+            {"id": "gel8-r", "name": "Claret Gel", "color": COLOR_RED},
+        ],
+        "initialState": [
+            {"stopIndex": 0, "on": True, "slots": [None], "gels": [None]},
+            {"stopIndex": 0, "on": True, "slots": [None], "gels": [None]},
+            {"stopIndex": 3, "on": True, "slots": [None], "gels": [None]},
+        ],
+        "solution": [
+            {
+                "stopIndex": 1,  # cx=9, cy=7 -> Magenta & Blue = Blue
+                "on": True,
+                "slots": [{"goboId": "g8-plume", "rot": 0, "flip": False}],
+                "gels": ["gel8-b"],
+            },
+            {
+                "stopIndex": 1,  # cx=11, cy=9 -> Cyan & Green = Green
+                "on": True,
+                "slots": [{"goboId": "g8-balcony", "rot": 0, "flip": False}],
+                "gels": ["gel8-g"],
+            },
+            {
+                "stopIndex": 1,  # cx=13, cy=7 -> Yellow & Red = Red
+                "on": True,
+                "slots": [{"goboId": "g8-rapier", "rot": 2, "flip": False}],
+                "gels": ["gel8-r"],
+            },
+        ],
+    },
+    # ------------------------------------------------------------------
+    # CUE 9: THE NUTCRACKER — Land of Sweets
+    # Intro to 2-Slot Multi-Gel Stacking!
+    # Two White lamps, 2 gel slots each, ONLY CMY gels (Yellow, Magenta, Cyan).
+    # White & Yellow & Magenta = Red! White & Yellow & Cyan = Green!
+    # ------------------------------------------------------------------
+    {
+        "id": "cue-9-nutcracker",
+        "cueNumber": 9,
+        "act": "Act II",
+        "playTitle": "The Nutcracker",
+        "sceneTitle": "Land of Sweets",
+        "subtitle": "Act II, Scene III — Subtractive Sugarplum Magic",
+        "briefing": (
+            "No Red or Green gels in the folio—only Yellow, Magenta, and Cyan! "
+            "Stack two gels in a single White spotlight to subtract down to pure "
+            "Red (Yellow + Magenta) and pure Green (Yellow + Cyan)."
+        ),
+        "backdrop": "static/assets/backdrops/cue9_nutcracker.jpg",
+        "music": "static/assets/audio/cue9_nutcracker.wav",
+        "themeAccent": "#f43f5e",
+        "propsTheme": "nutcracker",
+        "parMoves": 10,
+        "lamps": [
+            {
+                "id": "lamp-w1",
+                "name": "Sugarplum White L",
+                "baseColor": COLOR_WHITE,
+                "fixedGels": [],
+                "goboSize": 4,
+                "goboSlots": 1,
+                "gelSlots": 2,
+                "lane": 0,
+                "railType": "horizontal",
+                "stops": [
+                    {"id": "l0", "cx": 8, "cy": 8, "depth": 1, "label": "West"},
+                    {"id": "l1", "cx": 10, "cy": 8, "depth": 1, "label": "Mid-W"},
+                    {"id": "l2", "cx": 12, "cy": 8, "depth": 1, "label": "Center"},
+                    {"id": "l3", "cx": 14, "cy": 8, "depth": 1, "label": "Mid-E"},
+                ],
+            },
+            {
+                "id": "lamp-w2",
+                "name": "Evergreen White R",
+                "baseColor": COLOR_WHITE,
+                "fixedGels": [],
+                "goboSize": 4,
+                "goboSlots": 1,
+                "gelSlots": 2,
+                "lane": 1,
+                "railType": "horizontal",
+                "stops": [
+                    {"id": "r0", "cx": 10, "cy": 8, "depth": 1, "label": "Mid-W"},
+                    {"id": "r1", "cx": 12, "cy": 8, "depth": 1, "label": "Center"},
+                    {"id": "r2", "cx": 14, "cy": 8, "depth": 1, "label": "Mid-E"},
+                    {"id": "r3", "cx": 16, "cy": 8, "depth": 1, "label": "East"},
+                ],
+            },
+        ],
+        "gobos": [
+            {
+                "id": "g9-cane",
+                "name": "Candy Arch",
+                "rows": [
+                    ".##.",
+                    "#..#",
+                    "#.##",
+                    "#..#",
+                ],
+            },
+            {
+                "id": "g9-pine",
+                "name": "Frosted Pine",
+                "rows": [
+                    ".##.",
+                    "####",
+                    ".##.",
+                    "####",
+                ],
+            },
+        ],
+        "gels": [
+            {"id": "gel9-y1", "name": "Buttercup Yellow", "color": COLOR_YELLOW},
+            {"id": "gel9-m", "name": "Plum Magenta", "color": COLOR_MAGENTA},
+            {"id": "gel9-y2", "name": "Gold Yellow", "color": COLOR_YELLOW},
+            {"id": "gel9-c", "name": "Frost Cyan", "color": COLOR_CYAN},
+        ],
+        "initialState": [
+            {"stopIndex": 0, "on": True, "slots": [None], "gels": [None, None]},
+            {"stopIndex": 3, "on": True, "slots": [None], "gels": [None, None]},
+        ],
+        "solution": [
+            {
+                "stopIndex": 1,  # cx=10, cy=8 -> White & Y & M = Red
+                "on": True,
+                "slots": [{"goboId": "g9-cane", "rot": 0, "flip": False}],
+                "gels": ["gel9-y1", "gel9-m"],
+            },
+            {
+                "stopIndex": 2,  # cx=14, cy=8 -> White & Y & C = Green
+                "on": True,
+                "slots": [{"goboId": "g9-pine", "rot": 0, "flip": False}],
+                "gels": ["gel9-y2", "gel9-c"],
+            },
+        ],
+    },
+    # ------------------------------------------------------------------
+    # CUE 10: FAUST — The Alchemist's Study
+    # Combines 2-Slot Multi-Gel Stacking AND 2-Slot Gobo Stacking!
+    # 2 White lamps (4x4, 2 gobo slots + 2 gel slots each).
+    # ------------------------------------------------------------------
+    {
+        "id": "cue-10-faust",
+        "cueNumber": 10,
+        "act": "Act II",
+        "playTitle": "Faust",
+        "sceneTitle": "The Alchemist's Study",
+        "subtitle": "Act II, Scene IV — Transmutation of Light",
+        "briefing": (
+            "Alchemical mastery: combine 2-slot gobo stacking with 2-slot CMY "
+            "gel transmutation to summon pure Blue (Cyan + Magenta) and pure "
+            "Red (Yellow + Magenta) beams over the vaulted study."
+        ),
+        "backdrop": "static/assets/backdrops/cue10_faust.jpg",
+        "music": "static/assets/audio/cue10_faust.wav",
+        "themeAccent": "#a855f7",
+        "propsTheme": "faust",
+        "parMoves": 12,
+        "lamps": [
+            {
+                "id": "lamp-a",
+                "name": "Alembic White L",
+                "baseColor": COLOR_WHITE,
+                "fixedGels": [],
+                "goboSize": 4,
+                "goboSlots": 2,
+                "gelSlots": 2,
+                "lane": 0,
+                "railType": "horizontal",
+                "stops": [
+                    {"id": "a0", "cx": 8, "cy": 8, "depth": 1, "label": "West"},
+                    {"id": "a1", "cx": 10, "cy": 8, "depth": 1, "label": "Mid-W"},
+                    {"id": "a2", "cx": 12, "cy": 8, "depth": 1, "label": "Center"},
+                    {"id": "a3", "cx": 14, "cy": 8, "depth": 1, "label": "Mid-E"},
+                    {"id": "a4", "cx": 16, "cy": 8, "depth": 1, "label": "East"},
+                ],
+            },
+            {
+                "id": "lamp-b",
+                "name": "Astrolabe White R",
+                "baseColor": COLOR_WHITE,
+                "fixedGels": [],
+                "goboSize": 4,
+                "goboSlots": 2,
+                "gelSlots": 2,
+                "lane": 1,
+                "railType": "horizontal",
+                "stops": [
+                    {"id": "b0", "cx": 8, "cy": 8, "depth": 1, "label": "West"},
+                    {"id": "b1", "cx": 10, "cy": 8, "depth": 1, "label": "Mid-W"},
+                    {"id": "b2", "cx": 12, "cy": 8, "depth": 1, "label": "Center"},
+                    {"id": "b3", "cx": 14, "cy": 8, "depth": 1, "label": "Mid-E"},
+                    {"id": "b4", "cx": 16, "cy": 8, "depth": 1, "label": "East"},
+                ],
+            },
+        ],
+        "gobos": [
+            {
+                "id": "g10-ring",
+                "name": "Sigil Ring",
+                "rows": [
+                    ".##.",
+                    "####",
+                    "####",
+                    ".##.",
+                ],
+            },
+            {
+                "id": "g10-cross",
+                "name": "Alchemical Cross",
+                "rows": [
+                    ".##.",
+                    "####",
+                    ".##.",
+                    "#..#",
+                ],
+            },
+            {
+                "id": "g10-vault",
+                "name": "Gothic Vault",
+                "rows": [
+                    "####",
+                    "#.##",
+                    "##.#",
+                    "####",
+                ],
+            },
+            {
+                "id": "g10-flask",
+                "name": "Retort Glass",
+                "rows": [
+                    ".##.",
+                    "####",
+                    "#..#",
+                    "####",
+                ],
+            },
+        ],
+        "gels": [
+            {"id": "gel10-c", "name": "Ether Cyan", "color": COLOR_CYAN},
+            {"id": "gel10-m1", "name": "Elixir Magenta", "color": COLOR_MAGENTA},
+            {"id": "gel10-y", "name": "Sulfur Yellow", "color": COLOR_YELLOW},
+            {"id": "gel10-m2", "name": "Arcane Magenta", "color": COLOR_MAGENTA},
+        ],
+        "initialState": [
+            {"stopIndex": 0, "on": True, "slots": [None, None], "gels": [None, None]},
+            {"stopIndex": 4, "on": True, "slots": [None, None], "gels": [None, None]},
+        ],
+        "solution": [
+            {
+                "stopIndex": 1,  # cx=10 -> Blue (C & M)
+                "on": True,
+                "slots": [
+                    {"goboId": "g10-ring", "rot": 0, "flip": False},
+                    {"goboId": "g10-cross", "rot": 0, "flip": False},
+                ],
+                "gels": ["gel10-c", "gel10-m1"],
+            },
+            {
+                "stopIndex": 3,  # cx=14 -> Red (Y & M)
+                "on": True,
+                "slots": [
+                    {"goboId": "g10-vault", "rot": 0, "flip": False},
+                    {"goboId": "g10-flask", "rot": 0, "flip": False},
+                ],
+                "gels": ["gel10-y", "gel10-m2"],
+            },
+        ],
+    },
+    # ------------------------------------------------------------------
+    # CUE 11: SWAN LAKE — Moonlit Lake
+    # Full 3x3 Combination Gantry Rails + Multi-Gel Stacking + 0.5x/1x/2x Zoom!
+    # ------------------------------------------------------------------
+    {
+        "id": "cue-11-swan-lake",
+        "cueNumber": 11,
+        "act": "Act II",
+        "playTitle": "Swan Lake",
+        "sceneTitle": "Moonlit Lake",
+        "subtitle": "Act II, Scene V — Gantries Over the Water",
+        "briefing": (
+            "Pilot full 2D combination gantry rails across both width and depth "
+            "(0.5×, 1×, 2×) while filtering White spotlights into moonlit Blue, "
+            "willow Green, and a golden Swan Crown."
+        ),
+        "backdrop": "static/assets/backdrops/cue11_swan_lake.jpg",
+        "music": "static/assets/audio/cue11_swan_lake.wav",
+        "themeAccent": "#38bdf8",
+        "propsTheme": "swanlake",
+        "parMoves": 14,
+        "lamps": [
+            {
+                "id": "lamp-lake",
+                "name": "Lake Gantry L",
+                "baseColor": COLOR_WHITE,
+                "fixedGels": [],
+                "goboSize": 4,
+                "goboSlots": 1,
+                "gelSlots": 2,
+                "lane": 0,
+                "railType": "grid",
+                "stops": [
+                    {"id": "l-w-0", "cx": 10, "cy": 8, "depth": 0, "label": "W · 0.5×"},
+                    {"id": "l-c-0", "cx": 12, "cy": 8, "depth": 0, "label": "C · 0.5×"},
+                    {"id": "l-e-0", "cx": 14, "cy": 8, "depth": 0, "label": "E · 0.5×"},
+                    {"id": "l-w-1", "cx": 10, "cy": 8, "depth": 1, "label": "W · 1×"},
+                    {"id": "l-c-1", "cx": 12, "cy": 8, "depth": 1, "label": "C · 1×"},
+                    {"id": "l-e-1", "cx": 14, "cy": 8, "depth": 1, "label": "E · 1×"},
+                    {"id": "l-w-2", "cx": 10, "cy": 8, "depth": 2, "label": "W · 2×"},
+                    {"id": "l-c-2", "cx": 12, "cy": 8, "depth": 2, "label": "C · 2×"},
+                    {"id": "l-e-2", "cx": 14, "cy": 8, "depth": 2, "label": "E · 2×"},
+                ],
+            },
+            {
+                "id": "lamp-wing",
+                "name": "Willow Gantry C",
+                "baseColor": COLOR_WHITE,
+                "fixedGels": [],
+                "goboSize": 4,
+                "goboSlots": 1,
+                "gelSlots": 2,
+                "lane": 1,
+                "railType": "grid",
+                "stops": [
+                    {"id": "w-w-0", "cx": 10, "cy": 8, "depth": 0, "label": "W · 0.5×"},
+                    {"id": "w-c-0", "cx": 12, "cy": 8, "depth": 0, "label": "C · 0.5×"},
+                    {"id": "w-e-0", "cx": 14, "cy": 8, "depth": 0, "label": "E · 0.5×"},
+                    {"id": "w-w-1", "cx": 10, "cy": 8, "depth": 1, "label": "W · 1×"},
+                    {"id": "w-c-1", "cx": 12, "cy": 8, "depth": 1, "label": "C · 1×"},
+                    {"id": "w-e-1", "cx": 14, "cy": 8, "depth": 1, "label": "E · 1×"},
+                ],
+            },
+            {
+                "id": "lamp-crown",
+                "name": "Swan Crown R",
+                "baseColor": COLOR_WHITE,
+                "fixedGels": [],
+                "goboSize": 4,
+                "goboSlots": 1,
+                "gelSlots": 1,
+                "lane": 2,
+                "railType": "grid",
+                "stops": [
+                    {"id": "c-w-0", "cx": 10, "cy": 8, "depth": 0, "label": "W · 0.5×"},
+                    {"id": "c-c-0", "cx": 12, "cy": 8, "depth": 0, "label": "C · 0.5×"},
+                    {"id": "c-e-0", "cx": 14, "cy": 8, "depth": 0, "label": "E · 0.5×"},
+                    {"id": "c-c-1", "cx": 12, "cy": 8, "depth": 1, "label": "C · 1×"},
+                ],
+            },
+        ],
+        "gobos": [
+            {
+                "id": "g11-ripples",
+                "name": "Lake Ripples",
+                "rows": [
+                    "#..#",
+                    "#..#",
+                    "####",
+                    "#..#",
+                ],
+            },
+            {
+                "id": "g11-wings",
+                "name": "Swan Wings",
+                "rows": [
+                    "#..#",
+                    "##.#",
+                    "####",
+                    ".##.",
+                ],
+            },
+            {
+                "id": "g11-crown",
+                "name": "Odette Crown",
+                "rows": [
+                    "#..#",
+                    "####",
+                    ".##.",
+                    ".##.",
+                ],
+            },
+        ],
+        "gels": [
+            {"id": "gel11-c1", "name": "Moon Cyan", "color": COLOR_CYAN},
+            {"id": "gel11-m", "name": "Nocturne Magenta", "color": COLOR_MAGENTA},
+            {"id": "gel11-y1", "name": "Reed Yellow", "color": COLOR_YELLOW},
+            {"id": "gel11-c2", "name": "Lake Cyan", "color": COLOR_CYAN},
+            {"id": "gel11-y2", "name": "Crown Gold", "color": COLOR_YELLOW},
+        ],
+        "initialState": [
+            {"stopIndex": 4, "on": True, "slots": [None], "gels": [None, None]},
+            {"stopIndex": 0, "on": True, "slots": [None], "gels": [None, None]},
+            {"stopIndex": 3, "on": True, "slots": [None], "gels": [None]},
+        ],
+        "solution": [
+            {
+                "stopIndex": 7,  # C · 2x -> Blue (C & M)
+                "on": True,
+                "slots": [{"goboId": "g11-ripples", "rot": 0, "flip": False}],
+                "gels": ["gel11-c1", "gel11-m"],
+            },
+            {
+                "stopIndex": 5,  # E · 1x -> Green (Y & C)
+                "on": True,
+                "slots": [{"goboId": "g11-wings", "rot": 0, "flip": False}],
+                "gels": ["gel11-y1", "gel11-c2"],
+            },
+            {
+                "stopIndex": 1,  # C · 0.5x -> Yellow (Y) -> overlaps Blue into White!
+                "on": True,
+                "slots": [{"goboId": "g11-crown", "rot": 0, "flip": False}],
+                "gels": ["gel11-y2"],
+            },
+        ],
+    },
+    # ------------------------------------------------------------------
+    # CUE 12: OTHELLO — Venetian Grand Canal (Act II Grand Finale!)
+    # 3 White lamps, 2 gobo slots + 2 gel slots each, Combination Gantries,
+    # 6 CMY gels (2Y, 2M, 2C -> build R, G, and B subtractively!),
+    # 5 gobos, and all 3 depth tiers (0.5x, 1x, 2x)!
+    # ------------------------------------------------------------------
+    {
+        "id": "cue-12-othello",
+        "cueNumber": 12,
+        "act": "Act II",
+        "playTitle": "Othello",
+        "sceneTitle": "Venetian Grand Canal",
+        "subtitle": "Act II Finale — Master of Gobo & Gel",
+        "briefing": (
+            "The grand finale: three pure White lamps, six CMY gels, stacked "
+            "gobos, and three combination gantries. Sculpt Red, Green, and Blue "
+            "subtractively to illuminate Venice across 0.5×, 1×, and 2× depth."
+        ),
+        "backdrop": "static/assets/backdrops/cue12_othello.jpg",
+        "music": "static/assets/audio/cue12_othello.wav",
+        "themeAccent": "#f59e0b",
+        "propsTheme": "venice",
+        "parMoves": 18,
+        "lamps": [
+            {
+                "id": "lamp-palazzo",
+                "name": "Palazzo Gantry L",
+                "baseColor": COLOR_WHITE,
+                "fixedGels": [],
+                "goboSize": 4,
+                "goboSlots": 2,
+                "gelSlots": 2,
+                "lane": 0,
+                "railType": "grid",
+                "stops": [
+                    {"id": "p-w-1", "cx": 10, "cy": 8, "depth": 1, "label": "W · 1×"},
+                    {"id": "p-c-1", "cx": 12, "cy": 8, "depth": 1, "label": "C · 1×"},
+                    {"id": "p-e-1", "cx": 14, "cy": 8, "depth": 1, "label": "E · 1×"},
+                    {"id": "p-w-2", "cx": 10, "cy": 8, "depth": 2, "label": "W · 2×"},
+                    {"id": "p-c-2", "cx": 12, "cy": 8, "depth": 2, "label": "C · 2×"},
+                    {"id": "p-e-2", "cx": 14, "cy": 8, "depth": 2, "label": "E · 2×"},
+                ],
+            },
+            {
+                "id": "lamp-bridge",
+                "name": "Rialto Gantry C",
+                "baseColor": COLOR_WHITE,
+                "fixedGels": [],
+                "goboSize": 4,
+                "goboSlots": 2,
+                "gelSlots": 2,
+                "lane": 1,
+                "railType": "grid",
+                "stops": [
+                    {"id": "r-w-0", "cx": 10, "cy": 8, "depth": 0, "label": "W · 0.5×"},
+                    {"id": "r-c-0", "cx": 12, "cy": 8, "depth": 0, "label": "C · 0.5×"},
+                    {"id": "r-e-0", "cx": 14, "cy": 8, "depth": 0, "label": "E · 0.5×"},
+                    {"id": "r-w-1", "cx": 10, "cy": 8, "depth": 1, "label": "W · 1×"},
+                    {"id": "r-c-1", "cx": 12, "cy": 8, "depth": 1, "label": "C · 1×"},
+                    {"id": "r-e-1", "cx": 14, "cy": 8, "depth": 1, "label": "E · 1×"},
+                ],
+            },
+            {
+                "id": "lamp-gondola",
+                "name": "Canal Gantry R",
+                "baseColor": COLOR_WHITE,
+                "fixedGels": [],
+                "goboSize": 4,
+                "goboSlots": 2,
+                "gelSlots": 2,
+                "lane": 2,
+                "railType": "grid",
+                "stops": [
+                    {"id": "g-w-0", "cx": 10, "cy": 8, "depth": 0, "label": "W · 0.5×"},
+                    {"id": "g-c-0", "cx": 12, "cy": 8, "depth": 0, "label": "C · 0.5×"},
+                    {"id": "g-e-0", "cx": 14, "cy": 8, "depth": 0, "label": "E · 0.5×"},
+                    {"id": "g-w-1", "cx": 10, "cy": 8, "depth": 1, "label": "W · 1×"},
+                    {"id": "g-c-1", "cx": 12, "cy": 8, "depth": 1, "label": "C · 1×"},
+                    {"id": "g-e-1", "cx": 14, "cy": 8, "depth": 1, "label": "E · 1×"},
+                ],
+            },
+        ],
+        "gobos": [
+            {
+                "id": "g12-ogee",
+                "name": "Ogee Arch",
+                "rows": [
+                    "####",
+                    "####",
+                    "#..#",
+                    "####",
+                ],
+            },
+            {
+                "id": "g12-colonnade",
+                "name": "Palazzo Pillars",
+                "rows": [
+                    "#..#",
+                    "####",
+                    "####",
+                    "####",
+                ],
+            },
+            {
+                "id": "g12-rialto",
+                "name": "Rialto Span",
+                "rows": [
+                    ".##.",
+                    "####",
+                    "####",
+                    "#..#",
+                ],
+            },
+            {
+                "id": "g12-crest",
+                "name": "Lion Crest",
+                "rows": [
+                    "####",
+                    ".##.",
+                    "####",
+                    ".##.",
+                ],
+            },
+            {
+                "id": "g12-lantern",
+                "name": "Gondola Lantern",
+                "rows": [
+                    ".##.",
+                    "####",
+                    "#.##",
+                    ".##.",
+                ],
+            },
+        ],
+        "gels": [
+            {"id": "gel12-y1", "name": "Doge Yellow", "color": COLOR_YELLOW},
+            {"id": "gel12-m1", "name": "Venetian Magenta", "color": COLOR_MAGENTA},
+            {"id": "gel12-y2", "name": "Amber Yellow", "color": COLOR_YELLOW},
+            {"id": "gel12-c1", "name": "Lagoon Cyan", "color": COLOR_CYAN},
+            {"id": "gel12-c2", "name": "Adriatic Cyan", "color": COLOR_CYAN},
+            {"id": "gel12-m2", "name": "Velvet Magenta", "color": COLOR_MAGENTA},
+        ],
+        "initialState": [
+            {"stopIndex": 1, "on": True, "slots": [None, None], "gels": [None, None]},
+            {"stopIndex": 3, "on": True, "slots": [None, None], "gels": [None, None]},
+            {"stopIndex": 5, "on": True, "slots": [None, None], "gels": [None, None]},
+        ],
+        "solution": [
+            {
+                "stopIndex": 4,  # C · 2x -> Red (Y & M)
+                "on": True,
+                "slots": [
+                    {"goboId": "g12-ogee", "rot": 0, "flip": False},
+                    {"goboId": "g12-colonnade", "rot": 0, "flip": False},
+                ],
+                "gels": ["gel12-y1", "gel12-m1"],
+            },
+            {
+                "stopIndex": 4,  # C · 1x -> Green (Y & C)
+                "on": True,
+                "slots": [
+                    {"goboId": "g12-rialto", "rot": 0, "flip": False},
+                    {"goboId": "g12-crest", "rot": 0, "flip": False},
+                ],
+                "gels": ["gel12-y2", "gel12-c1"],
+            },
+            {
+                "stopIndex": 1,  # C · 0.5x -> Blue (C & M)
+                "on": True,
+                "slots": [{"goboId": "g12-lantern", "rot": 0, "flip": False}, None],
+                "gels": ["gel12-c2", "gel12-m2"],
+            },
+        ],
+    },
 ]
 
 LEVELS: list[dict[str, Any]] = [_build_level(raw) for raw in RAW_LEVELS]
 
 
 def get_public_levels() -> list[dict[str, Any]]:
-    """Return levels without leaking canonical solutions or gobo order to the browser."""
+    """Return levels without leaking canonical solutions or tray order to the browser."""
     public = []
     for lv in LEVELS:
         copy = {k: v for k, v in lv.items() if k != "_solution"}
         gobos = list(lv["gobos"])
         random.shuffle(gobos)
         copy["gobos"] = gobos
+        gels = list(lv.get("gels", []))
+        random.shuffle(gels)
+        copy["gels"] = gels
         public.append(copy)
     return public
 
 
 def verify_all_levels() -> list[str]:
-    """Validate every cue's canonical solution, inventory rules, and non-triviality."""
+    """Validate every cue's canonical solution, inventory rules, gels, and non-triviality."""
     report: list[str] = []
     for lv in LEVELS:
         sol = lv["_solution"]
@@ -988,15 +1793,20 @@ def verify_all_levels() -> list[str]:
         assert sol_proj == target, f"{lv['id']}: solution projection mismatch"
         assert init_proj != target, f"{lv['id']}: initial state already solves the cue!"
 
-        # Check unique gobo inventory usage & valid stops & non-empty contribution
+        # Check unique gobo & gel inventory usage, valid stops & non-empty contribution
         used_gobos: set[str] = set()
+        used_gels: set[str] = set()
         valid_gobo_ids = {g["id"] for g in lv["gobos"]}
+        valid_gel_ids = {g["id"] for g in lv.get("gels", [])}
         for idx, (lamp_def, st) in enumerate(zip(lv["lamps"], sol)):
             assert 0 <= st["stopIndex"] < len(lamp_def["stops"]), (
                 f"{lv['id']} lamp {idx}: invalid stopIndex"
             )
             assert len(st["slots"]) <= lamp_def["goboSlots"], (
                 f"{lv['id']} lamp {idx}: exceeds goboSlots"
+            )
+            assert len(st.get("gels", [])) <= lamp_def.get("gelSlots", 0), (
+                f"{lv['id']} lamp {idx}: exceeds gelSlots"
             )
             for slot in st["slots"]:
                 if slot is None:
@@ -1005,6 +1815,13 @@ def verify_all_levels() -> list[str]:
                 assert gid in valid_gobo_ids, f"{lv['id']}: unknown gobo {gid}"
                 assert gid not in used_gobos, f"{lv['id']}: duplicate gobo {gid}"
                 used_gobos.add(gid)
+
+            for gel_id in st.get("gels", []):
+                if gel_id is None:
+                    continue
+                assert gel_id in valid_gel_ids, f"{lv['id']}: unknown gel {gel_id}"
+                assert gel_id not in used_gels, f"{lv['id']}: duplicate gel {gel_id}"
+                used_gels.add(gel_id)
 
             # Verify turning this lamp off changes the output (lamp is essential)
             alt = [dict(s) for s in sol]
@@ -1026,12 +1843,21 @@ def verify_all_levels() -> list[str]:
                         f"{lv['id']}: lamp {lamp_def['id']} can be solved without gobos at stop {stop_i}!"
                     )
 
+            # Verify lamps that use gels genuinely require gel filtering
+            if any(g is not None for g in st.get("gels", [])):
+                alt_nogel = [dict(s) for s in sol]
+                alt_nogel[idx] = {**sol[idx], "gels": [None] * lamp_def.get("gelSlots", 0)}
+                assert project_state(lv, alt_nogel) != target, (
+                    f"{lv['id']}: lamp {lamp_def['id']} doesn't actually need its gel(s)!"
+                )
+
         colors_present = sorted({c for row in target for c in row if c != 0})
         lit_cells = sum(1 for row in target for c in row if c != 0)
+        gel_info = f", used {len(used_gels)}/{len(valid_gel_ids)} gels" if valid_gel_ids else ""
         report.append(
-            f"Cue {lv['cueNumber']} ({lv['playTitle']}): OK — "
+            f"Cue {lv['cueNumber']} ({lv['act']} · {lv['playTitle']}): OK — "
             f"{lit_cells} lit sub-cells, colors={colors_present}, "
-            f"used {len(used_gobos)}/{len(lv['gobos'])} gobos"
+            f"used {len(used_gobos)}/{len(lv['gobos'])} gobos{gel_info}"
         )
     return report
 

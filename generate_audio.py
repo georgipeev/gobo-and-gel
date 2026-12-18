@@ -872,6 +872,310 @@ def gen_cue6_phantom() -> None:
 
 
 # ------------------------------------------------------------------
+# ACT II SOUNDTRACKS (CUES 7–12 — ~60s STEREO CONCERT-HALL LOOPS)
+# ------------------------------------------------------------------
+
+def gen_cue7_oz() -> None:
+    """Cue 7 — Emerald City Waltz (60.0s, 3/4 at 84 BPM, F major — whimsical & bright)."""
+    rng = np.random.default_rng(7007)
+    bpm = 84.0
+    beat = 60.0 / bpm
+    bars = 28  # 84 beats = 60.0s
+    n = int(bars * 3 * beat * SAMPLE_RATE)
+    L, R = np.zeros(n), np.zeros(n)
+
+    prog = [
+        # A: sunny Emerald Road waltz
+        (41, [53, 57, 60, 65]), (43, [55, 58, 62, 67]), (36, [48, 55, 60, 64]), (41, [53, 57, 60, 65]),
+        (46, [53, 58, 62, 65]), (41, [53, 57, 60, 65]), (43, [55, 58, 62, 67]), (36, [48, 55, 60, 64]),
+        # A': lyrical flute melody
+        (41, [53, 57, 60, 65]), (45, [52, 57, 60, 64]), (46, [53, 58, 62, 65]), (36, [48, 55, 60, 64]),
+        (38, [50, 53, 57, 62]), (43, [55, 58, 62, 67]), (36, [48, 55, 60, 64]), (41, [53, 57, 60, 65]),
+        # B: sparkling crystal spires in Bb / Dm / C
+        (46, [53, 58, 62, 65]), (36, [48, 55, 60, 64]), (45, [52, 57, 60, 64]), (38, [50, 53, 57, 62]),
+        (43, [55, 58, 62, 67]), (36, [48, 55, 60, 64]), (41, [53, 57, 60, 65]), (41, [53, 57, 60, 65]),
+        # C: dreamy poppy-field interlude
+        (46, [53, 58, 62, 65]), (41, [53, 57, 60, 65]), (43, [55, 58, 62, 67]), (36, [48, 55, 60, 64]),
+    ]
+    for bar, (bass, ch) in enumerate(prog):
+        t0 = bar * 3 * beat
+        coda = bar >= 24
+        _mix_circular(L, R, t0, synth_velvet_strings(bass, 3 * beat, vol=0.12 if not coda else 0.095), pan=-0.30)
+        _mix_circular(L, R, t0, synth_velvet_strings(ch[1], 3 * beat, vol=0.065), pan=0.28)
+        for s_i, m in enumerate([ch[0], ch[2], ch[3]]):
+            _mix_circular(L, R, _human(rng, t0 + s_i * beat), synth_harp_or_piano(m, 1.35 * beat, vol=0.115 if s_i == 0 else 0.09, warmth=0.82), pan=0.22 if s_i != 1 else -0.18)
+        if bar % 2 == 1:
+            _mix_circular(L, R, _human(rng, t0 + 2 * beat), synth_mellow_celesta(ch[3] + 12, 1.6 * beat, vol=0.06), pan=0.45)
+
+    mel = [
+        (24, 65, 2.0), (26, 69, 1.0), (27, 72, 2.0), (29, 76, 1.0),
+        (30, 74, 2.0), (32, 70, 1.0), (33, 72, 2.6),
+        (36, 74, 1.5), (37.5, 72, 0.5), (38, 69, 1.0), (39, 70, 2.0), (41, 67, 1.0),
+        (42, 69, 2.0), (44, 67, 1.0), (45, 65, 2.6),
+        (48, 74, 2.0), (50, 77, 1.0), (51, 76, 2.0), (53, 72, 1.0),
+        (54, 72, 2.0), (56, 69, 1.0), (57, 74, 2.6),
+        (60, 70, 2.0), (62, 74, 1.0), (63, 72, 2.0), (65, 67, 1.0), (66, 69, 4.5),
+        (72, 70, 2.5), (75, 69, 2.5), (78, 67, 2.5), (81, 67, 2.5),
+    ]
+    for b, m, dur in mel:
+        _mix_circular(L, R, _human(rng, b * beat), synth_wood_flute(m, dur * beat, vol=0.14, rng=rng), pan=-0.05)
+
+    L, R = apply_concert_hall_reverb(L, R, rt60=2.1, wet=0.34, seed=71)
+    write_stereo_wav("cue7_oz.wav", L, R)
+
+
+def gen_cue8_cyrano() -> None:
+    """Cue 8 — Parisian Chamber Minuet (60.0s, 3/4 at 84 BPM, G major / E minor)."""
+    rng = np.random.default_rng(8008)
+    bpm = 84.0
+    beat = 60.0 / bpm
+    bars = 28
+    n = int(bars * 3 * beat * SAMPLE_RATE)
+    L, R = np.zeros(n), np.zeros(n)
+
+    prog = [
+        (43, [55, 59, 62, 67]), (40, [52, 55, 59, 64]), (36, [48, 55, 60, 64]), (38, [50, 57, 62, 66]),
+        (43, [55, 59, 62, 67]), (47, [54, 59, 62, 66]), (36, [48, 55, 60, 64]), (38, [50, 57, 62, 66]),
+        (43, [55, 59, 62, 67]), (40, [52, 55, 59, 64]), (45, [52, 57, 60, 64]), (38, [50, 57, 62, 66]),
+        (43, [55, 59, 62, 67]), (36, [48, 55, 60, 64]), (38, [50, 57, 62, 66]), (43, [55, 59, 62, 67]),
+        # B: poetic balcony serenade in Em / C / D
+        (40, [52, 55, 59, 64]), (47, [54, 59, 62, 66]), (36, [48, 55, 60, 64]), (43, [55, 59, 62, 67]),
+        (45, [52, 57, 60, 64]), (40, [52, 55, 59, 64]), (36, [48, 55, 60, 64]), (38, [50, 57, 62, 66]),
+        # C: quiet lute & cello cadence
+        (40, [52, 55, 59, 64]), (36, [48, 55, 60, 64]), (45, [52, 57, 60, 64]), (38, [50, 57, 62, 66]),
+    ]
+    for bar, (bass, ch) in enumerate(prog):
+        t0 = bar * 3 * beat
+        coda = bar >= 24
+        _mix_circular(L, R, t0, synth_velvet_strings(bass, 3 * beat, vol=0.13 if not coda else 0.10), pan=-0.34)
+        _mix_circular(L, R, t0, synth_velvet_strings(ch[1], 3 * beat, vol=0.065), pan=0.30)
+        arp = [ch[0], ch[1], ch[2], ch[3], ch[2], ch[1]] if not coda else [ch[0], ch[2], ch[3]]
+        dt = 0.5 if not coda else 1.0
+        for s_i, m in enumerate(arp):
+            _mix_circular(L, R, _human(rng, t0 + s_i * dt * beat), synth_harp_or_piano(m, 1.25 * beat, vol=0.11, warmth=0.80), pan=0.20)
+
+    mel = [
+        (24, 71, 1.5), (25.5, 74, 0.5), (26, 79, 1.0), (27, 76, 2.0), (29, 71, 1.0),
+        (30, 72, 1.5), (31.5, 74, 0.5), (32, 76, 1.0), (33, 74, 2.6),
+        (36, 79, 2.0), (38, 76, 1.0), (39, 74, 2.0), (41, 72, 1.0),
+        (42, 71, 1.5), (43.5, 69, 0.5), (44, 67, 1.0), (45, 71, 2.6),
+        (48, 76, 2.0), (50, 79, 1.0), (51, 78, 2.0), (53, 74, 1.0),
+        (54, 76, 2.0), (56, 72, 1.0), (57, 71, 2.6),
+        (60, 72, 2.0), (62, 76, 1.0), (63, 74, 2.0), (65, 71, 1.0),
+        (66, 72, 2.0), (68, 69, 1.0), (69, 74, 2.8),
+        (72, 71, 2.5), (75, 72, 2.5), (78, 69, 2.5), (81, 69, 2.5),
+    ]
+    for b, m, dur in mel:
+        t0 = _human(rng, b * beat)
+        if 48 <= b < 72:
+            _mix_circular(L, R, t0, synth_velvet_strings(m, dur * beat, vol=0.14), pan=-0.08)
+        else:
+            _mix_circular(L, R, t0, synth_wood_flute(m, dur * beat, vol=0.135, rng=rng), pan=-0.06)
+
+    L, R = apply_concert_hall_reverb(L, R, rt60=2.2, wet=0.35, seed=82)
+    write_stereo_wav("cue8_cyrano.wav", L, R)
+
+
+def gen_cue9_nutcracker() -> None:
+    """Cue 9 — Sugarplum Chamber Dance (60.0s, 4/4 at 80 BPM, E minor / C major)."""
+    rng = np.random.default_rng(9009)
+    bpm = 80.0
+    beat = 60.0 / bpm
+    bars = 20  # 80 beats = 60.0s
+    n = int(bars * 4 * beat * SAMPLE_RATE)
+    L, R = np.zeros(n), np.zeros(n)
+
+    prog = [
+        # A: delicate snow-globe celesta & pizzicato
+        (40, [52, 55, 59, 64]), (36, [48, 52, 55, 60]), (45, [52, 57, 60, 64]), (47, [54, 59, 63, 66]),
+        (40, [52, 55, 59, 64]), (43, [50, 55, 59, 62]), (36, [48, 52, 55, 60]), (47, [54, 59, 63, 66]),
+        # B: warm Land of Sweets strings in C / G / Am / Em
+        (36, [48, 52, 55, 60]), (43, [50, 55, 59, 62]), (45, [52, 57, 60, 64]), (40, [52, 55, 59, 64]),
+        (41, [53, 57, 60, 65]), (36, [48, 52, 55, 60]), (38, [50, 53, 57, 62]), (47, [54, 59, 63, 66]),
+        # C: quiet music-box winter lullaby
+        (40, [52, 55, 59, 64]), (36, [48, 52, 55, 60]), (45, [52, 57, 60, 64]), (47, [54, 59, 63, 66]),
+    ]
+    for bar, (bass, ch) in enumerate(prog):
+        t0 = bar * 4 * beat
+        warm_b = 8 <= bar < 16
+        _mix_circular(L, R, t0, synth_velvet_strings(bass, 4 * beat, vol=0.14 if warm_b else 0.105), pan=-0.32)
+        if warm_b:
+            _mix_circular(L, R, t0, synth_velvet_strings(ch[1], 4 * beat, vol=0.075), pan=0.28)
+        # Soft harp/pizzicato walking pulse
+        for step, m in enumerate([ch[0], ch[2], ch[1], ch[3]]):
+            _mix_circular(L, R, _human(rng, t0 + step * beat), synth_harp_or_piano(m, 1.2 * beat, vol=0.11, warmth=0.86), pan=-0.22 + step * 0.15)
+        # Gentle celesta droplets (never bright/harsh)
+        if bar < 8 or bar >= 16:
+            for k, m in enumerate([ch[3], ch[2], ch[1], ch[3]]):
+                if k % 2 == 0 or bar >= 4:
+                    _mix_circular(L, R, _human(rng, t0 + (k + 0.5) * beat), synth_mellow_celesta(m + 12, 1.5 * beat, vol=0.072), pan=0.36 if k % 2 == 0 else -0.32)
+
+    mel = [
+        (16, 76, 1.0), (17, 79, 1.0), (18, 76, 1.0), (19, 75, 1.0),
+        (20, 74, 1.5), (21.5, 76, 0.5), (22, 72, 2.0),
+        (24, 71, 1.5), (25.5, 72, 0.5), (26, 74, 1.0), (27, 71, 1.0),
+        (28, 71, 3.4),
+        (32, 72, 2.0), (34, 76, 2.0), (36, 74, 2.0), (38, 79, 2.0),
+        (40, 76, 2.0), (42, 72, 2.0), (44, 71, 3.5),
+        (48, 77, 2.0), (50, 76, 2.0), (52, 72, 2.0), (54, 74, 2.0),
+        (56, 74, 2.0), (58, 72, 2.0), (60, 71, 3.6),
+    ]
+    for b, m, dur in mel:
+        _mix_circular(L, R, _human(rng, b * beat), synth_wood_flute(m, dur * beat, vol=0.135, rng=rng), pan=0.04)
+
+    L, R = apply_concert_hall_reverb(L, R, rt60=2.3, wet=0.36, seed=93)
+    write_stereo_wav("cue9_nutcracker.wav", L, R)
+
+
+def gen_cue10_faust() -> None:
+    """Cue 10 — Alchemist's Nocturne (60.0s, 4/4 at 64 BPM, C minor)."""
+    rng = np.random.default_rng(1010)
+    bpm = 64.0
+    beat = 60.0 / bpm
+    bars = 16  # 64 beats = 60.0s
+    n = int(bars * 4 * beat * SAMPLE_RATE)
+    L, R = np.zeros(n), np.zeros(n)
+
+    prog = [
+        (36, [48, 55, 60, 63]), (32, [44, 51, 56, 60]), (31, [43, 50, 55, 59]), (36, [48, 55, 60, 63]),
+        (36, [48, 55, 60, 63]), (29, [48, 53, 56, 60]), (32, [44, 51, 56, 60]), (31, [43, 50, 55, 59]),
+        # B: dark Romantic organ & cello swell
+        (39, [51, 55, 58, 63]), (32, [44, 51, 56, 60]), (34, [46, 53, 58, 62]), (36, [48, 55, 60, 63]),
+        # C: candlelit study felt-piano meditation
+        (29, [48, 53, 56, 60]), (32, [44, 51, 56, 60]), (31, [43, 50, 55, 59]), (31, [43, 50, 55, 59]),
+    ]
+    for bar, (bass, ch) in enumerate(prog):
+        t0 = bar * 4 * beat
+        organ_b = 8 <= bar < 12
+        if organ_b:
+            _mix_circular(L, R, t0, synth_warm_organ(bass, 4.0 * beat, vol=0.14), pan=-0.15)
+            _mix_circular(L, R, t0, synth_warm_organ(ch[1], 3.8 * beat, vol=0.07), pan=0.22)
+        else:
+            _mix_circular(L, R, t0, synth_velvet_strings(bass, 4.1 * beat, vol=0.155, slow_bow=0.55), pan=-0.30)
+            _mix_circular(L, R, t0, synth_velvet_strings(ch[2], 4.1 * beat, vol=0.075, slow_bow=0.55), pan=0.32)
+
+        for idx, m in enumerate([ch[0], ch[1], ch[2], ch[3]]):
+            _mix_circular(L, R, _human(rng, t0 + idx * beat), synth_harp_or_piano(m, 1.9 * beat, vol=0.115, warmth=0.88), pan=0.25 - idx * 0.14)
+
+    mel = [
+        (16, 72, 2.0), (18, 71, 1.0), (19, 72, 1.0), (20, 68, 2.5), (22.5, 67, 1.5),
+        (24, 68, 2.0), (26, 72, 1.5), (27.5, 74, 0.5), (28, 71, 3.6),
+        (32, 75, 2.5), (34.5, 74, 1.5), (36, 72, 2.5), (38.5, 68, 1.5),
+        (40, 70, 2.0), (42, 74, 2.0), (44, 72, 3.6),
+        (48, 68, 3.0), (52, 67, 3.0), (56, 65, 3.0), (60, 67, 3.5),
+    ]
+    for b, m, dur in mel:
+        _mix_circular(L, R, _human(rng, b * beat), synth_velvet_strings(m, dur * beat, vol=0.145), pan=-0.06)
+
+    L, R = apply_concert_hall_reverb(L, R, rt60=2.7, wet=0.40, seed=104)
+    write_stereo_wav("cue10_faust.wav", L, R)
+
+
+def gen_cue11_swan_lake() -> None:
+    """Cue 11 — Moonlit Lake Adagio (64.0s, 4/4 at 60 BPM, B minor — lush ballet adagio)."""
+    rng = np.random.default_rng(1111)
+    bpm = 60.0
+    beat = 60.0 / bpm
+    bars = 16  # 64 beats = 64.0s
+    n = int(bars * 4 * beat * SAMPLE_RATE)
+    L, R = np.zeros(n), np.zeros(n)
+
+    prog = [
+        (35, [47, 54, 59, 62]), (40, [52, 55, 59, 64]), (42, [49, 54, 58, 61]), (35, [47, 54, 59, 62]),
+        (35, [47, 54, 59, 62]), (43, [50, 55, 59, 62]), (40, [52, 55, 59, 64]), (42, [49, 54, 58, 61]),
+        # B: soaring D major / G / Em swan flight
+        (38, [50, 57, 62, 66]), (45, [52, 57, 61, 64]), (35, [47, 54, 59, 62]), (43, [50, 55, 59, 62]),
+        # C: glassy lakeside harp reflection
+        (40, [52, 55, 59, 64]), (35, [47, 54, 59, 62]), (43, [50, 55, 59, 62]), (42, [49, 54, 58, 61]),
+    ]
+    for bar, (bass, ch) in enumerate(prog):
+        t0 = bar * 4 * beat
+        coda = bar >= 12
+        _mix_circular(L, R, t0, synth_velvet_strings(bass, 4.2 * beat, vol=0.155 if not coda else 0.11, slow_bow=0.55), pan=-0.30)
+        _mix_circular(L, R, t0, synth_velvet_strings(ch[1], 4.2 * beat, vol=0.085 if not coda else 0.06, slow_bow=0.55), pan=0.30)
+        # Shimmering Romantic ballet harp triplets across the water
+        arp = [ch[0], ch[1], ch[2], ch[3], ch[2], ch[1], ch[2], ch[3]]
+        for k, m in enumerate(arp):
+            _mix_circular(L, R, _human(rng, t0 + k * 0.5 * beat), synth_harp_or_piano(m, 1.5 * beat, vol=0.11 if not coda else 0.095, warmth=0.86), pan=-0.32 + k * 0.09)
+
+    # Expressive solo flute/oboe Swan motif
+    mel = [
+        (4, 78, 2.5), (6.5, 74, 0.75), (7.25, 71, 0.75), (8, 73, 2.5), (10.5, 71, 1.5), (12, 71, 3.6),
+        (16, 78, 2.0), (18, 76, 1.0), (19, 74, 1.0), (20, 76, 2.0), (22, 74, 1.0), (23, 71, 1.0),
+        (24, 72, 2.0), (26, 71, 2.0), (28, 70, 3.6),
+        (32, 74, 2.0), (34, 78, 1.0), (35, 81, 1.0), (36, 79, 2.5), (38.5, 76, 1.5),
+        (40, 78, 2.0), (42, 74, 2.0), (44, 71, 3.6),
+        (48, 76, 3.0), (52, 74, 3.0), (56, 71, 3.0), (60, 70, 3.6),
+    ]
+    for b, m, dur in mel:
+        t0 = _human(rng, b * beat)
+        if 32 <= b < 48:
+            _mix_circular(L, R, t0, synth_velvet_strings(m, dur * beat, vol=0.145), pan=-0.04)
+        else:
+            _mix_circular(L, R, t0, synth_wood_flute(m, dur * beat, vol=0.145, rng=rng), pan=0.05)
+
+    L, R = apply_concert_hall_reverb(L, R, rt60=2.8, wet=0.40, seed=115)
+    write_stereo_wav("cue11_swan_lake.wav", L, R)
+
+
+def gen_cue12_othello() -> None:
+    """Cue 12 — Venetian Grand Canal Concerto (64.0s, 4/4 at 75 BPM, D minor -> D major)."""
+    rng = np.random.default_rng(1212)
+    bpm = 75.0
+    beat = 60.0 / bpm
+    bars = 20  # 80 beats = 64.0s
+    n = int(bars * 4 * beat * SAMPLE_RATE)
+    L, R = np.zeros(n), np.zeros(n)
+
+    prog = [
+        # A: Noble Venetian Baroque concerto opening
+        (38, [50, 57, 62, 65]), (34, [46, 53, 58, 62]), (36, [48, 55, 60, 64]), (33, [45, 52, 57, 61]),
+        (38, [50, 57, 62, 65]), (43, [50, 55, 58, 62]), (34, [46, 53, 58, 62]), (33, [45, 52, 57, 61]),
+        # B: Dramatic Grand Canal climax (organ + full strings + timpani)
+        (41, [53, 57, 60, 65]), (36, [48, 55, 60, 64]), (38, [50, 57, 62, 65]), (34, [46, 53, 58, 62]),
+        (43, [50, 55, 58, 62]), (38, [50, 57, 62, 65]), (33, [45, 52, 57, 61]), (38, [50, 57, 62, 66]),  # Picardy D major glow!
+        # C: Lantern-lit canal reflections returning to Dm
+        (34, [46, 53, 58, 62]), (43, [50, 55, 58, 62]), (38, [50, 57, 62, 65]), (33, [45, 52, 57, 61]),
+    ]
+    for bar, (bass, ch) in enumerate(prog):
+        t0 = bar * 4 * beat
+        grand = 8 <= bar < 16
+        coda = bar >= 16
+        _mix_circular(L, R, t0, synth_velvet_strings(bass, 4.1 * beat, vol=0.16 if not coda else 0.115), pan=-0.30)
+        _mix_circular(L, R, t0, synth_velvet_strings(ch[1], 4.1 * beat, vol=0.085 if not coda else 0.06), pan=0.28)
+        if grand:
+            _mix_circular(L, R, t0, synth_warm_organ(bass, 3.8 * beat, vol=0.11), pan=0.0)
+            _mix_circular(L, R, t0, synth_soft_drum(bass, vol=0.15), pan=-0.12)
+            if bar % 2 == 1:
+                _mix_circular(L, R, t0 + 2.0 * beat, synth_soft_drum(bass, vol=0.10), pan=0.12)
+
+        # Venetian continuo harp arpeggio
+        seq = [ch[0], ch[2], ch[1], ch[3], ch[2], ch[0], ch[1], ch[3]] if not coda else [ch[0], ch[2], ch[3], ch[1]]
+        dt = 0.5 if not coda else 1.0
+        for k, m in enumerate(seq):
+            _mix_circular(L, R, _human(rng, t0 + k * dt * beat), synth_harp_or_piano(m, 1.4 * beat, vol=0.105, warmth=0.84), pan=0.26 if k % 2 == 0 else -0.22)
+
+    mel = [
+        (16, 74, 2.0), (18, 76, 1.0), (19, 77, 1.0), (20, 74, 2.0), (22, 70, 2.0),
+        (24, 70, 2.0), (26, 74, 1.5), (27.5, 72, 0.5), (28, 73, 3.6),
+        (32, 77, 2.0), (34, 79, 1.0), (35, 81, 1.0), (36, 79, 2.0), (38, 76, 2.0),
+        (40, 77, 2.0), (42, 74, 2.0), (44, 70, 3.5),
+        (48, 74, 2.0), (50, 77, 2.0), (52, 76, 2.0), (54, 74, 2.0),
+        (56, 73, 2.5), (58.5, 76, 1.5), (60, 78, 3.8),  # Radiant D-major F# climax
+        (64, 74, 3.0), (68, 70, 3.0), (72, 69, 3.0), (76, 69, 3.5),
+    ]
+    for b, m, dur in mel:
+        t0 = _human(rng, b * beat)
+        if b >= 64:
+            _mix_circular(L, R, t0, synth_wood_flute(m, dur * beat, vol=0.13, rng=rng), pan=-0.05)
+        else:
+            _mix_circular(L, R, t0, synth_velvet_strings(m, dur * beat, vol=0.15), pan=-0.05)
+
+    L, R = apply_concert_hall_reverb(L, R, rt60=2.6, wet=0.38, seed=126)
+    write_stereo_wav("cue12_othello.wav", L, R)
+
+
+# ------------------------------------------------------------------
 # CRISP, WARM THEATER BOOTH SFX (Stereo 32 kHz)
 # ------------------------------------------------------------------
 
@@ -943,24 +1247,46 @@ def gen_sfx() -> None:
     write_stereo_wav("sfx_curtain_up.wav", L, R, target_peak=0.82)
 
 
+def generate_act2() -> None:
+    print("Synthesizing 6 lush stereo ~60s Act II theater soundtracks...")
+    gen_cue7_oz()
+    print("  [7/12] The Wizard of Oz — Emerald City Waltz (60s)")
+    gen_cue8_cyrano()
+    print("  [8/12] Cyrano de Bergerac — Parisian Chamber Minuet (60s)")
+    gen_cue9_nutcracker()
+    print("  [9/12] The Nutcracker — Sugarplum Chamber Dance (60s)")
+    gen_cue10_faust()
+    print("  [10/12] Faust — Alchemist's Nocturne (60s)")
+    gen_cue11_swan_lake()
+    print("  [11/12] Swan Lake — Moonlit Lake Adagio (64s)")
+    gen_cue12_othello()
+    print("  [12/12] Othello — Venetian Grand Canal Concerto (64s)")
+    print(f"Act II audio saved to {OUT_DIR}")
+
+
 def generate_all() -> None:
     print("Synthesizing 6 lush stereo ~60s Act I theater soundtracks...")
     gen_cue1_romeo_juliet()
-    print("  [1/6] Romeo & Juliet — Verona Moonlight Nocturne (~68s)")
+    print("  [1/12] Romeo & Juliet — Verona Moonlight Nocturne (~68s)")
     gen_cue2_midsummer()
-    print("  [2/6] A Midsummer Night's Dream — Enchanted Woodland Nocturne (60s)")
+    print("  [2/12] A Midsummer Night's Dream — Enchanted Woodland Nocturne (60s)")
     gen_cue3_hamlet()
-    print("  [3/6] Hamlet — Elsinore Renaissance Pavane (60s)")
+    print("  [3/12] Hamlet — Elsinore Renaissance Pavane (60s)")
     gen_cue4_tempest()
-    print("  [4/6] The Tempest — Prospero's Sea (60s)")
+    print("  [4/12] The Tempest — Prospero's Sea (60s)")
     gen_cue5_macbeth()
-    print("  [5/6] Macbeth — Highland Mist (~62s)")
+    print("  [5/12] Macbeth — Highland Mist (~62s)")
     gen_cue6_phantom()
-    print("  [6/6] The Phantom of the Opera — Paris Opera Nocturne (~65s)")
+    print("  [6/12] The Phantom of the Opera — Paris Opera Nocturne (~65s)")
+    generate_act2()
     print("Synthesizing warm stereo theater SFX...")
     gen_sfx()
     print(f"All audio saved to {OUT_DIR}")
 
 
 if __name__ == "__main__":
-    generate_all()
+    import sys
+    if "--act2" in sys.argv:
+        generate_act2()
+    else:
+        generate_all()

@@ -54,6 +54,10 @@ class GoboAndGelApp {
       onQuickSlotGobo: (gid) => this.quickSlotGobo(gid),
       onTransformGobo: (li, si, op) => this.transformGobo(li, si, op),
       onRemoveGobo: (li, si) => this.removeGobo(li, si),
+      onPlaceGel: (gid, li, gi) => this.placeGel(gid, li, gi),
+      onMoveSlotGel: (fromL, fromG, toL, toG) => this.moveSlotGel(fromL, fromG, toL, toG),
+      onQuickSlotGel: (gid) => this.quickSlotGel(gid),
+      onRemoveGel: (li, gi) => this.removeGel(li, gi),
       onToggleWorkLights: () => this.toggleWorkLights(),
       onUndo: () => this.undo(),
       onReset: () => this.resetCue(),
@@ -97,14 +101,17 @@ class GoboAndGelApp {
       const lvData = await lvRes.json();
       const progData = await progRes.json();
       this.levels = lvData.levels || [];
-      // Shuffle each cue's Gobo Case order so tray positions never hint at lamp assignments
-      for (const lv of this.levels) {
-        if (Array.isArray(lv.gobos) && lv.gobos.length > 1) {
-          for (let i = lv.gobos.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [lv.gobos[i], lv.gobos[j]] = [lv.gobos[j], lv.gobos[i]];
-          }
+      // Shuffle each cue's Gobo Case & Gel Folio order so tray positions never hint at lamp assignments
+      const shuffleInPlace = (arr) => {
+        if (!Array.isArray(arr) || arr.length <= 1) return;
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
         }
+      };
+      for (const lv of this.levels) {
+        shuffleInPlace(lv.gobos);
+        shuffleInPlace(lv.gels);
       }
       this.progress = progData || { solved: {} };
       for (const lv of this.levels) {
@@ -354,6 +361,79 @@ class GoboAndGelApp {
     this.lampStates[li].slots[si] = null;
     this.selectedLamp = li;
     this.selectedSlot = si;
+    this.moves += 1;
+    this.audio.playSfx("switch");
+    this.evaluateAndRefresh(true);
+  }
+
+  _removeGelEverywhere(gelId) {
+    for (const st of this.lampStates) {
+      if (!st.gels) continue;
+      for (let g = 0; g < st.gels.length; g++) {
+        if (st.gels[g] === gelId) {
+          st.gels[g] = null;
+          return gelId;
+        }
+      }
+    }
+    return null;
+  }
+
+  placeGel(gelId, lampIdx, gelSlotIdx) {
+    if (!this.level || this.solved || this.isTransitioning) return;
+    const lamp = this.level.lamps[lampIdx];
+    if (!lamp || gelSlotIdx < 0 || gelSlotIdx >= (lamp.gelSlots || 0)) return;
+    const valid = (this.level.gels || []).some((g) => g.id === gelId);
+    if (!valid) return;
+
+    this._pushUndo();
+    this._removeGelEverywhere(gelId);
+    if (!this.lampStates[lampIdx].gels) {
+      this.lampStates[lampIdx].gels = Array(lamp.gelSlots).fill(null);
+    }
+    this.lampStates[lampIdx].gels[gelSlotIdx] = gelId;
+    this.selectedLamp = lampIdx;
+    this.moves += 1;
+    this.audio.playSfx("slot");
+    this.evaluateAndRefresh(true);
+  }
+
+  moveSlotGel(fromL, fromG, toL, toG) {
+    if (!this.level || this.solved || this.isTransitioning) return;
+    if (fromL === toL && fromG === toG) return;
+    const src = (this.lampStates[fromL].gels || [])[fromG];
+    if (!src) return;
+    const dst = (this.lampStates[toL].gels || [])[toG] || null;
+
+    this._pushUndo();
+    this.lampStates[toL].gels[toG] = src;
+    this.lampStates[fromL].gels[fromG] = dst;
+    this.selectedLamp = toL;
+    this.moves += 1;
+    this.audio.playSfx("slot");
+    this.evaluateAndRefresh(true);
+  }
+
+  quickSlotGel(gelId) {
+    if (!this.level || this.solved || this.isTransitioning) return;
+    const li = this.selectedLamp;
+    const lamp = this.level.lamps[li];
+    const maxSlots = lamp.gelSlots || 0;
+    if (maxSlots <= 0) return;
+    if (!this.lampStates[li].gels) {
+      this.lampStates[li].gels = Array(maxSlots).fill(null);
+    }
+    const emptyIdx = this.lampStates[li].gels.findIndex((g) => !g);
+    const targetSlot = emptyIdx >= 0 ? emptyIdx : 0;
+    this.placeGel(gelId, li, targetSlot);
+  }
+
+  removeGel(li, gi) {
+    if (!this.level || this.solved || this.isTransitioning) return;
+    if (!this.lampStates[li].gels || !this.lampStates[li].gels[gi]) return;
+    this._pushUndo();
+    this.lampStates[li].gels[gi] = null;
+    this.selectedLamp = li;
     this.moves += 1;
     this.audio.playSfx("switch");
     this.evaluateAndRefresh(true);

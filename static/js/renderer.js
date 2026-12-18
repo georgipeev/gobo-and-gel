@@ -439,7 +439,7 @@ export class TheaterRenderer {
       this._drawStageProps(ctx, level.propsTheme);
 
       // 5. Pre-set brass rails (including mechanical Combination Gantry Rails!)
-      this._drawRails(ctx, level, lampStates, selectedLamp);
+      this._drawRails(ctx, level, lampStates, evaluation, selectedLamp);
 
       // 6. Volumetric light cones
       const beamIntensity = 1 - this.workLightBlend;
@@ -943,6 +943,146 @@ export class TheaterRenderer {
       ctx.beginPath();
       ctx.ellipse(1056, baseY - 34, 24, 6, 0, 0, Math.PI * 2);
       ctx.stroke();
+    } else if (theme === "oz") {
+      // Left & Right: Art-Deco Emerald crystal spire flats
+      for (const sx of [136, 1064]) {
+        drawPedestalShadow(sx, baseY + 12, 40, 10);
+        ctx.fillStyle = "#102b1e";
+        ctx.strokeStyle = "rgba(52, 232, 120, 0.35)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(sx - 26, baseY + 10);
+        ctx.lineTo(sx - 18, baseY - 90);
+        ctx.lineTo(sx, baseY - 148);
+        ctx.lineTo(sx + 18, baseY - 90);
+        ctx.lineTo(sx + 26, baseY + 10);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "rgba(40, 224, 110, 0.22)";
+        ctx.beginPath();
+        ctx.moveTo(sx, baseY - 140);
+        ctx.lineTo(sx + 12, baseY - 88);
+        ctx.lineTo(sx, baseY - 26);
+        ctx.lineTo(sx - 12, baseY - 88);
+        ctx.closePath();
+        ctx.fill();
+      }
+    } else if (theme === "cyrano") {
+      // Left: Parisian antique gas lamp; Right: Wrought-iron balcony flat
+      drawPedestalShadow(146, baseY + 14, 34, 9);
+      ctx.strokeStyle = "#2c242e";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(146, baseY + 12);
+      ctx.lineTo(146, baseY - 130);
+      ctx.stroke();
+      ctx.fillStyle = "rgba(255, 206, 130, 0.34)";
+      ctx.beginPath();
+      ctx.arc(146, baseY - 134, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#ffebb0";
+      ctx.beginPath();
+      ctx.arc(146, baseY - 134, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      drawPedestalShadow(1056, baseY + 12, 46, 11);
+      ctx.fillStyle = "#19131d";
+      ctx.strokeStyle = "rgba(218, 175, 110, 0.30)";
+      ctx.lineWidth = 1.5;
+      this._roundRect(ctx, 1014, baseY - 82, 82, 88, 4);
+      ctx.fill();
+      ctx.stroke();
+    } else if (theme === "nutcracker") {
+      // Left & Right: Frosted candy-striped proscenium pillars + golden star topper
+      for (const px of [140, 1060]) {
+        drawPedestalShadow(px, baseY + 14, 30, 9);
+        ctx.fillStyle = "#2c121b";
+        this._roundRect(ctx, px - 14, baseY - 128, 28, 138, 6);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(248, 224, 180, 0.42)";
+        ctx.lineWidth = 4;
+        for (let sy = baseY - 114; sy < baseY + 2; sy += 24) {
+          ctx.beginPath();
+          ctx.moveTo(px - 12, sy);
+          ctx.lineTo(px + 12, sy - 10);
+          ctx.stroke();
+        }
+        ctx.fillStyle = "#fde073";
+        ctx.beginPath();
+        ctx.arc(px, baseY - 136, 7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (theme === "faust") {
+      // Left: Tall Gothic bookcase flat; Right: Alchemist tripod & glowing violet alembic flask
+      drawPedestalShadow(138, baseY + 12, 44, 11);
+      ctx.fillStyle = "#18131a";
+      ctx.strokeStyle = "rgba(180, 145, 95, 0.28)";
+      ctx.lineWidth = 1.4;
+      this._roundRect(ctx, 98, baseY - 136, 78, 144, 5);
+      ctx.fill();
+      ctx.stroke();
+      for (const sy of [-104, -72, -40]) {
+        ctx.beginPath();
+        ctx.moveTo(104, baseY + sy);
+        ctx.lineTo(170, baseY + sy);
+        ctx.stroke();
+      }
+      drawPedestalShadow(1058, baseY + 14, 32, 9);
+      ctx.strokeStyle = "#362b3b";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(1040, baseY + 12);
+      ctx.lineTo(1058, baseY - 52);
+      ctx.lineTo(1076, baseY + 12);
+      ctx.stroke();
+      ctx.fillStyle = "rgba(192, 92, 255, 0.36)";
+      ctx.beginPath();
+      ctx.arc(1058, baseY - 62, 16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#c084fc";
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+    } else if (theme === "swanlake") {
+      // Left & Right: Lakeside cattail reeds
+      for (const [rx, dir] of [[140, 1], [1060, -1]]) {
+        drawPedestalShadow(rx, baseY + 14, 44, 10);
+        ctx.strokeStyle = "#1b2b34";
+        ctx.lineWidth = 3;
+        for (const ox of [-18, -6, 6, 18]) {
+          ctx.beginPath();
+          ctx.moveTo(rx + ox, baseY + 12);
+          ctx.quadraticCurveTo(rx + ox + dir * 8, baseY - 52, rx + ox + dir * 16, baseY - 102 + Math.abs(ox));
+          ctx.stroke();
+          ctx.fillStyle = "#2b1f22";
+          ctx.beginPath();
+          ctx.ellipse(rx + ox + dir * 14, baseY - 88 + Math.abs(ox), 3.5, 11, dir * 0.15, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    } else if (theme === "venice") {
+      // Left & Right: Striped Venetian mooring poles (pali da casada) + canal lanterns
+      for (const px of [140, 1060]) {
+        drawPedestalShadow(px, baseY + 14, 24, 8);
+        ctx.fillStyle = "#26121b";
+        this._roundRect(ctx, px - 9, baseY - 122, 18, 134, 4);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(218, 172, 92, 0.55)";
+        ctx.lineWidth = 3.2;
+        for (let sy = baseY - 104; sy < baseY + 4; sy += 22) {
+          ctx.beginPath();
+          ctx.moveTo(px - 8, sy);
+          ctx.lineTo(px + 8, sy - 8);
+          ctx.stroke();
+        }
+        ctx.fillStyle = "#c89d52";
+        ctx.beginPath();
+        ctx.arc(px, baseY - 126, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "rgba(255, 206, 115, 0.30)";
+        ctx.beginPath();
+        ctx.arc(px, baseY - 126, 17, 0, Math.PI * 2);
+        ctx.fill();
+      }
     } else {
       // Opera (Phantom): Ornate golden standing candelabras & velvet rope stanchions
       for (const cx of [140, 1060]) {
@@ -979,14 +1119,15 @@ export class TheaterRenderer {
    * Draw pre-set brass lighting rails (battens), including mechanical Combination Gantry Rails
    * (horizontal sliding bridge moving smoothly along vertical Upstage/Downstage tracks!).
    */
-  _drawRails(ctx, level, lampStates, selectedLamp) {
+  _drawRails(ctx, level, lampStates, evaluation, selectedLamp) {
     ctx.save();
     for (let i = 0; i < level.lamps.length; i++) {
       const lamp = level.lamps[i];
       const stops = lamp.stops;
       const pts = stops.map((_, s) => this.getStopStagePos(level, i, s));
       const isSelected = i === selectedLamp;
-      const accent = LIGHT_HEX[lamp.baseColor] || "#d4a353";
+      const projCol = evaluation?.lampProjections?.[i]?.color;
+      const accent = LIGHT_HEX[projCol || lamp.baseColor] || "#d4a353";
 
       const drawBrassTrack = (x1, y1, x2, y2, width = 5.5, highlight = isSelected) => {
         ctx.lineCap = "round";
@@ -1270,17 +1411,33 @@ export class TheaterRenderer {
     ctx.fill();
     ctx.restore();
 
+    // Physical gel plates & gobo holder slot indicator in front of lens
+    const gelMap = {};
+    for (const g of level.gels || []) gelMap[g.id] = g.color;
+    const filledGels = (lampState.gels || []).filter((id) => id && gelMap[id]);
+    if (filledGels.length > 0) {
+      for (let gIdx = 0; gIdx < filledGels.length; gIdx++) {
+        const gHex = LIGHT_HEX[gelMap[filledGels[gIdx]]] || "#fff";
+        ctx.fillStyle = gHex;
+        ctx.globalAlpha = 0.72;
+        this._roundRect(ctx, -10.5 * s, (-31.5 - gIdx * 3.5) * s, 21 * s, 3 * s, 1.2 * s);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
     const filledSlots = lampState.slots.filter(Boolean).length;
     if (filledSlots > 0) {
+      const slotY = filledGels.length > 0 ? -38.5 : -35;
       ctx.fillStyle = "#1b1622";
       ctx.strokeStyle = "#d9ad5b";
       ctx.lineWidth = 1.2;
-      this._roundRect(ctx, -11.5 * s, -35 * s, 23 * s, 6 * s, 2 * s);
+      this._roundRect(ctx, -11.5 * s, slotY * s, 23 * s, 6 * s, 2 * s);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = isLit ? colHex : "#8f7148";
       for (let k = 0; k < filledSlots; k++) {
-        ctx.fillRect((-6.5 + k * 8.5) * s, -33.5 * s, 5.5 * s, 3 * s);
+        ctx.fillRect((-6.5 + k * 8.5) * s, (slotY + 1.5) * s, 5.5 * s, 3 * s);
       }
     }
 
@@ -1288,7 +1445,7 @@ export class TheaterRenderer {
 
     // Lamp number badge
     ctx.fillStyle = isSelected ? "#f5cf7f" : "#1f1926";
-    ctx.strokeStyle = colHex;
+    ctx.strokeStyle = proj.color === 0 ? "#ef4444" : colHex;
     ctx.lineWidth = 1.6;
     ctx.beginPath();
     ctx.arc(0, 13.5 * s, 9 * s, 0, Math.PI * 2);
@@ -1301,16 +1458,18 @@ export class TheaterRenderer {
     ctx.textBaseline = "middle";
     ctx.fillText(String(idx + 1), 0, 14 * s);
 
-    if (!lampState.on) {
+    if (!lampState.on || proj.color === 0) {
+      const blocked = lampState.on && proj.color === 0;
       ctx.fillStyle = "rgba(18, 14, 24, 0.92)";
-      ctx.strokeStyle = "#ef4444";
+      ctx.strokeStyle = blocked ? "#f59e0b" : "#ef4444";
       ctx.lineWidth = 1;
-      this._roundRect(ctx, -16 * s, -18 * s, 32 * s, 13 * s, 4 * s);
+      const bw = blocked ? 48 : 32;
+      this._roundRect(ctx, -(bw / 2) * s, -18 * s, bw * s, 13 * s, 4 * s);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = "#fca5a5";
-      ctx.font = `700 ${Math.round(8.5 * s)}px 'Inter', system-ui, sans-serif`;
-      ctx.fillText("OFF", 0, -11 * s);
+      ctx.fillStyle = blocked ? "#fde68a" : "#fca5a5";
+      ctx.font = `700 ${Math.round(8.2 * s)}px 'Inter', system-ui, sans-serif`;
+      ctx.fillText(blocked ? "BLOCKED" : "OFF", 0, -11 * s);
     }
 
     ctx.restore();

@@ -88,9 +88,17 @@
       <section class="console-panel tray-panel">
         <div class="panel-header">
           <span>Gobo Case</span>
-          <span class="panel-hint">Drag to slot or double-click</span>
+          <span class="panel-hint">Drag or double-click</span>
         </div>
         <div id="goboTray" class="gobo-tray"></div>
+      </section>
+
+      <section id="gelPanel" class="console-panel gel-panel hidden">
+        <div class="panel-header">
+          <span>Gel Folio</span>
+          <span class="panel-hint">Subtractive filter</span>
+        </div>
+        <div id="gelTray" class="gel-tray"></div>
       </section>
     </footer>
   </div>
@@ -104,7 +112,8 @@
       </div>
       <ul class="help-list">
         <li><strong>Complete the Cyclorama:</strong> Illuminate the dark underpainted target on the back wall with matching RGB stage light. Curtain Up triggers automatically once the whole backdrop matches 100%, fading away the grid to reveal the finished stage scene.</li>
-        <li><strong>Additive Color Mixing:</strong> Red + Green = <span class="c-y">Yellow</span>, Red + Blue = <span class="c-m">Magenta</span>, Green + Blue = <span class="c-c">Cyan</span>, Red + Green + Blue = <span class="c-w">White</span>.</li>
+        <li><strong>Additive Color Mixing (On Wall):</strong> Overlapping spotlights add channels: Red + Green = <span class="c-y">Yellow</span>, Red + Blue = <span class="c-m">Magenta</span>, Green + Blue = <span class="c-c">Cyan</span>, Red + Green + Blue = <span class="c-w">White</span>.</li>
+        <li><strong>Subtractive Gels (Act II, On Lamp):</strong> Gels filter a spotlight's channels via intersection (<code>Base &amp; Gel₁ &amp; Gel₂</code>). Stack <span class="c-y">Yellow</span> + <span class="c-m">Magenta</span> on a White lamp to get <strong>Red</strong>, <span class="c-y">Yellow</span> + <span class="c-c">Cyan</span> for <strong>Green</strong>, or <span class="c-c">Cyan</span> + <span class="c-m">Magenta</span> for <strong>Blue</strong>!</li>
         <li><strong>Pre-Set Battens &amp; Combination Rails:</strong> Drag spotlights along their brass tracks (or click stops / use arrow keys). Depth stops scale the beam cleanly: <strong>Upstage 0.5×</strong> (halved), <strong>Midstage 1×</strong> (normal), <strong>Downstage 2×</strong> (doubled).</li>
         <li><strong>Gobo Stacking &amp; Slot Shortcuts:</strong> Place gobos into lamp slots (drag, click-to-place, or double-click). Cycle slots on the selected lamp with <kbd>Numpad 7</kbd>/<kbd>Home</kbd> and <kbd>Numpad 9</kbd>/<kbd>PgUp</kbd> (or <kbd>[</kbd>/<kbd>]</kbd>). Rotate (<kbd>R</kbd>) or flip (<kbd>H</kbd>/<kbd>V</kbd>).</li>
         <li><strong>Work Lights &amp; Dimmers:</strong> Toggle individual lamps (<kbd>O</kbd> or switch) or hold <kbd>Space</kbd> for <em>Work Lights</em> to black out stage lamps and inspect the dark target underneath.</li>

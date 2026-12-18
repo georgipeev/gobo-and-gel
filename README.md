@@ -4,13 +4,21 @@ A 2.5D theater lighting puzzle game built for **Stony Ln Labs (`webhub`)**.
 
 Step into the lighting booth of a grand theater and complete the painted cyclorama backdrop for six iconic plays by sliding spotlights along pre-set battens, adjusting depth zoom (`0.5×` / `1×` / `2×`), stacking cutout **gobos**, and blending additive RGB beams.
 
-## Act I Playbill
+## Act I Playbill — Gobos, Stacking & Depth Zoom
 1. ***Romeo & Juliet*** — *Verona Balcony*
 2. ***A Midsummer Night's Dream*** — *Enchanted Wood*
 3. ***Hamlet*** — *Elsinore Ramparts*
 4. ***The Tempest*** — *Prospero's Island*
 5. ***Macbeth*** — *The Blasted Heath*
 6. ***The Phantom of the Opera*** — *Paris Opera House*
+
+## Act II Playbill — Subtractive Gels & Combination Gantries
+7. ***The Wizard of Oz*** — *Emerald City* (single-gel filtering)
+8. ***Cyrano de Bergerac*** — *Parisian Courtyard* (secondary lamp channel filtering)
+9. ***The Nutcracker*** — *Land of Sweets* (2-slot CMY multi-gel stacking)
+10. ***Faust*** — *The Alchemist's Study* (multi-gel + 2-slot gobo stacking)
+11. ***Swan Lake*** — *Moonlit Lake* (full 2D combination gantry rails + gels)
+12. ***Othello*** — *Venetian Grand Canal* (grand finale — 3 White lamps, 6 CMY gels, stacked gobos & 3 combination gantries)
 
 ## Controls
 - **Select spotlight:** Click a lamp/channel or press `1`–`3`
