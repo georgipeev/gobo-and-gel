@@ -1,0 +1,11 @@
+{
+  "slug": "gobo-and-gel",
+  "title": "Gobo & Gel",
+  "description": "Step into the lighting booth of a grand theater. Slide spotlights along battens, stack and rotate gobos, and blend RGB beams to illuminate iconic play backdrops.",
+  "author": "Georgi",
+  "icon": "🎭",
+  "banner": "static/assets/banner.jpg",
+  "accent": "#e11d48",
+  "entry": "server.py",
+  "app_attr": "app"
+}

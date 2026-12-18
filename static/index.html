@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gobo &amp; Gel — Theater Lighting Booth</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎭</text></svg>" />
+  <link rel="stylesheet" href="static/style.css" />
+</head>
+<body>
+  <div class="booth-shell">
+    <!-- Top Playbill & Current Act Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-crest" aria-hidden="true">🎭</span>
+        <div class="brand-text">
+          <h1>Gobo &amp; Gel</h1>
+          <span class="brand-sub">Theater Lighting Booth</span>
+        </div>
+      </div>
+
+      <!-- Current Act only (future plays stay hidden until unlocked!) -->
+      <nav class="act-nav" aria-label="Current Cue">
+        <button id="prevCueBtn" class="btn btn-icon" type="button" title="Previous cue" disabled>‹</button>
+        <div id="currentCueBadge" class="current-cue-pill">Loading…</div>
+        <button id="nextNavBtn" class="btn btn-icon" type="button" title="Next unlocked cue" disabled>›</button>
+      </nav>
+
+      <div class="top-actions">
+        <div class="moves-badge" title="Moves taken vs. Par">
+          <span class="label">Moves</span>
+          <strong id="movesVal">0</strong>
+          <span class="par">/ Par <span id="parVal">6</span></span>
+        </div>
+        <button id="workLightsBtn" class="btn btn-gold" type="button" title="Toggle Work Lights / Blackout (Hold Space)">
+          💡 Work Lights <kbd>Space</kbd>
+        </button>
+        <button id="undoBtn" class="btn" type="button" title="Undo (Ctrl+Z)" disabled>↶ Undo</button>
+        <button id="resetBtn" class="btn" type="button" title="Reset current cue">↻ Reset</button>
+        <button id="muteBtn" class="btn" type="button" title="Mute / Unmute music & SFX">🔊 Audio</button>
+        <button id="helpBtn" class="btn btn-icon" type="button" title="Lighting Booth Guide">?</button>
+      </div>
+    </header>
+
+    <!-- Play Scene Header Strip -->
+    <section class="playbill-strip">
+      <div class="playbill-titles">
+        <h2 id="playTitle">Loading Playbill…</h2>
+        <span id="sceneSubtitle" class="scene-sub"></span>
+      </div>
+      <p id="briefingText" class="briefing"></p>
+    </section>
+
+    <!-- Main 2.5D Theater Stage -->
+    <main class="stage-wrap">
+      <canvas id="stageCanvas" width="1200" height="670"></canvas>
+
+      <!-- Curtain Up! Encore Overlay -->
+      <div id="curtainOverlay" class="curtain-overlay hidden" role="dialog" aria-live="polite">
+        <div class="curtain-card">
+          <div class="curtain-ribbon">✦ OPENING NIGHT PERFECTION ✦</div>
+          <h3 id="curtainTitle">Curtain Up!</h3>
+          <p id="curtainStats"></p>
+          <div class="curtain-actions">
+            <button id="replayCueBtn" class="btn" type="button">Replay Cue</button>
+            <button id="nextCueBtn" class="btn btn-primary" type="button">Next Cue →</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Lighting Booth Console -->
+    <footer class="console">
+      <section class="console-panel dimmer-panel">
+        <div class="panel-header">
+          <span>Dimmer Board &amp; Rig</span>
+          <span class="panel-hint">
+            <kbd>1</kbd>–<kbd>3</kbd> Lamp ·
+            <kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> Rail ·
+            <kbd>Num 7</kbd>/<kbd>9</kbd> Slot ·
+            <kbd>O</kbd> Power ·
+            <kbd>R</kbd> <kbd>H</kbd> <kbd>V</kbd> Gobo
+          </span>
+        </div>
+        <div id="dimmerRack" class="dimmer-rack"></div>
+      </section>
+
+      <section class="console-panel tray-panel">
+        <div class="panel-header">
+          <span>Gobo Case</span>
+          <span class="panel-hint">Drag to slot or double-click</span>
+        </div>
+        <div id="goboTray" class="gobo-tray"></div>
+      </section>
+    </footer>
+  </div>
+
+  <!-- Lighting Booth Guide Modal -->
+  <div id="helpModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="helpHeading">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="helpHeading">🎭 Lighting Engineer's Handbook</h3>
+        <button id="closeHelpBtn" class="btn btn-icon" type="button" aria-label="Close">×</button>
+      </div>
+      <ul class="help-list">
+        <li><strong>Complete the Cyclorama:</strong> Illuminate the dark underpainted target on the back wall with matching RGB stage light. Curtain Up triggers automatically once the whole backdrop matches 100%, fading away the grid to reveal the finished stage scene.</li>
+        <li><strong>Additive Color Mixing:</strong> Red + Green = <span class="c-y">Yellow</span>, Red + Blue = <span class="c-m">Magenta</span>, Green + Blue = <span class="c-c">Cyan</span>, Red + Green + Blue = <span class="c-w">White</span>.</li>
+        <li><strong>Pre-Set Battens &amp; Combination Rails:</strong> Drag spotlights along their brass tracks (or click stops / use arrow keys). Depth stops scale the beam cleanly: <strong>Upstage 0.5×</strong> (halved), <strong>Midstage 1×</strong> (normal), <strong>Downstage 2×</strong> (doubled).</li>
+        <li><strong>Gobo Stacking &amp; Slot Shortcuts:</strong> Place gobos into lamp slots (drag, click-to-place, or double-click). Cycle slots on the selected lamp with <kbd>Numpad 7</kbd>/<kbd>Home</kbd> and <kbd>Numpad 9</kbd>/<kbd>PgUp</kbd> (or <kbd>[</kbd>/<kbd>]</kbd>). Rotate (<kbd>R</kbd>) or flip (<kbd>H</kbd>/<kbd>V</kbd>).</li>
+        <li><strong>Work Lights &amp; Dimmers:</strong> Toggle individual lamps (<kbd>O</kbd> or switch) or hold <kbd>Space</kbd> for <em>Work Lights</em> to black out stage lamps and inspect the dark target underneath.</li>
+      </ul>
+    </div>
+  </div>
+
+  <script type="module" src="static/js/main.js"></script>
+</body>
+</html>
