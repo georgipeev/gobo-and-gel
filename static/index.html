@@ -20,9 +20,15 @@
         </div>
       </div>
 
-      <!-- Current Act only (becomes a dropdown once 2+ cues are unlocked!) -->
-      <nav class="act-nav" aria-label="Current Cue">
-        <button id="prevCueBtn" class="btn btn-icon" type="button" title="Previous cue" disabled>‹</button>
+      <!-- Mode Switcher: Standard (linear + High Scores) vs Explore (any cue, no High Scores) -->
+      <div class="mode-switch" role="group" aria-label="Game Mode">
+        <button id="modeStandardBtn" class="mode-btn active" type="button" title="Standard Mode: Linear Cues 1–12 with High Score at the end (switching resets progress)">Standard</button>
+        <button id="modeExploreBtn" class="mode-btn" type="button" title="Exploration Mode: Jump to any cue freely (no High Scores)">Explore</button>
+      </div>
+
+      <!-- Current Act (static pill in Standard mode; Playbill dropdown in Explore mode) -->
+      <nav id="actNav" class="act-nav mode-standard" aria-label="Current Cue">
+        <button id="prevCueBtn" class="btn btn-icon act-step-btn" type="button" title="Previous cue" disabled>‹</button>
         <div class="act-dropdown-wrap">
           <button
             id="currentCueBadge"
@@ -32,9 +38,9 @@
             aria-expanded="false"
             disabled
           >Loading…</button>
-          <div id="cueDropdown" class="cue-dropdown hidden" role="menu" aria-label="Unlocked Cues"></div>
+          <div id="cueDropdown" class="cue-dropdown hidden" role="menu" aria-label="Select Cue"></div>
         </div>
-        <button id="nextNavBtn" class="btn btn-icon" type="button" title="Next unlocked cue" disabled>›</button>
+        <button id="nextNavBtn" class="btn btn-icon act-step-btn" type="button" title="Next cue" disabled>›</button>
       </nav>
 
       <div class="top-actions">
@@ -141,6 +147,7 @@
         <li><strong>Subtractive Gels (Act II, On Lamp):</strong> Gels filter a spotlight's channels via intersection (<code>Base &amp; Gel₁ &amp; Gel₂</code>). Stack <span class="c-y">Yellow</span> + <span class="c-m">Magenta</span> on a White lamp to get <strong>Red</strong>, <span class="c-y">Yellow</span> + <span class="c-c">Cyan</span> for <strong>Green</strong>, or <span class="c-c">Cyan</span> + <span class="c-m">Magenta</span> for <strong>Blue</strong>!</li>
         <li><strong>Pre-Set Battens &amp; Combination Rails:</strong> Drag spotlights along their brass tracks (or click stops / use arrow keys). Depth stops scale the beam cleanly: <strong>Upstage 0.5×</strong> (halved), <strong>Midstage 1×</strong> (normal), <strong>Downstage 2×</strong> (doubled).</li>
         <li><strong>Gobo Stacking &amp; Slot Shortcuts:</strong> Place gobos into lamp slots (drag, click-to-place, or double-click). Cycle slots on the selected lamp with <kbd>Numpad 7</kbd>/<kbd>Home</kbd> and <kbd>Numpad 9</kbd>/<kbd>PgUp</kbd> (or <kbd>[</kbd>/<kbd>]</kbd>). Rotate (<kbd>R</kbd>) or flip (<kbd>H</kbd>/<kbd>V</kbd>).</li>
+        <li><strong>Modes:</strong> <strong>Standard</strong> mode plays linearly from Cue 1 to Cue 12 and records your total run score to the Global High Scores at the finale. <strong>Explore</strong> mode unlocks the Playbill dropdown to jump to any cue freely (no High Scores; switching back to Standard starts a fresh run at Cue 1).</li>
         <li><strong>Work Lights, Audio &amp; Dimmers:</strong> Toggle individual lamps (<kbd>O</kbd> or switch), tap <em>Work Lights</em> to lock target view, press &amp; hold <strong>👁 Hold to Peek Target</strong> (or hold <kbd>Space</kbd>) to peek at the target, and press <kbd>M</kbd> to toggle music &amp; SFX.</li>
       </ul>
     </div>
@@ -182,7 +189,7 @@
 
       <div class="curtain-actions">
         <button id="finaleStayBtn" class="btn" type="button">Admire Stage</button>
-        <button id="finaleEncoreBtn" class="btn btn-primary" type="button">Encore: Cue 1 ↻</button>
+        <button id="finaleEncoreBtn" class="btn btn-primary" type="button">New Run: Cue 1 ↻</button>
       </div>
     </div>
   </div>

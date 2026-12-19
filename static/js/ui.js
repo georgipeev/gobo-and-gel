@@ -67,6 +67,9 @@ export class BoothUI {
     this.els = {
       boothShell: document.querySelector(".booth-shell"),
       consoleEl: document.querySelector(".console"),
+      modeStandardBtn: document.getElementById("modeStandardBtn"),
+      modeExploreBtn: document.getElementById("modeExploreBtn"),
+      actNav: document.getElementById("actNav"),
       prevCueBtn: document.getElementById("prevCueBtn"),
       nextNavBtn: document.getElementById("nextNavBtn"),
       currentCueBadge: document.getElementById("currentCueBadge"),
@@ -115,6 +118,8 @@ export class BoothUI {
   }
 
   _bindStaticButtons() {
+    this.els.modeStandardBtn.addEventListener("click", () => this.cb.onSetMode("standard"));
+    this.els.modeExploreBtn.addEventListener("click", () => this.cb.onSetMode("explore"));
     this.els.prevCueBtn.addEventListener("click", () => this.cb.onPrevCue());
     this.els.nextNavBtn.addEventListener("click", () => this.cb.onNextCue());
     this.els.workLightsBtn.addEventListener("click", () => this.cb.onToggleWorkLights());
@@ -154,7 +159,7 @@ export class BoothUI {
     this.els.finaleStayBtn.addEventListener("click", () => this.els.finaleModal.classList.add("hidden"));
     this.els.finaleEncoreBtn.addEventListener("click", () => {
       this.els.finaleModal.classList.add("hidden");
-      this.cb.onSelectCue(0);
+      this.cb.onStartNewStandardRun();
     });
     this.els.hsEntryForm.addEventListener("submit", (e) => {
       e.preventDefault();
@@ -310,38 +315,43 @@ export class BoothUI {
     );
   }
 
-  renderCurrentAct(level, currentIdx, levels, highestUnlockedIdx, progress, isSolved, canPrev, canNext) {
-    this.els.prevCueBtn.disabled = !canPrev;
-    this.els.nextNavBtn.disabled = !canNext;
-    const hasDropdown = highestUnlockedIdx >= 1;
-    this.els.currentCueBadge.disabled = !hasDropdown;
-    this.els.currentCueBadge.classList.toggle("is-dropdown", hasDropdown);
-    this.els.currentCueBadge.title = hasDropdown ? "Jump to any unlocked cue" : "";
+  renderModeAndAct(mode, level, currentIdx, levels, sessionSolved, isSolved) {
+    const isExplore = mode === "explore";
+    this.els.modeStandardBtn.classList.toggle("active", !isExplore);
+    this.els.modeExploreBtn.classList.toggle("active", isExplore);
+    this.els.actNav.classList.toggle("mode-standard", !isExplore);
+    this.els.actNav.classList.toggle("mode-explore", isExplore);
+
+    this.els.prevCueBtn.disabled = !isExplore || currentIdx <= 0;
+    this.els.nextNavBtn.disabled = !isExplore || currentIdx >= levels.length - 1;
+
+    this.els.currentCueBadge.disabled = !isExplore;
+    this.els.currentCueBadge.classList.toggle("is-dropdown", isExplore);
+    this.els.currentCueBadge.title = isExplore
+      ? "Jump to any cue (Exploration Mode)"
+      : "Standard Mode: advance linearly by solving each cue";
     this.els.currentCueBadge.innerHTML = `
       <span class="cue-num">${level.cueNumber}</span>
       <span class="cue-title-only">${level.act || "Act I"} · ${level.playTitle}</span>
       <span class="cue-of">(${currentIdx + 1}/${levels.length})</span>
       ${isSolved ? '<span class="cue-check" title="Cue Solved">★</span>' : ""}
-      ${hasDropdown ? '<span class="cue-caret" aria-hidden="true">▾</span>' : ""}
+      ${isExplore ? '<span class="cue-caret" aria-hidden="true">▾</span>' : ""}
     `;
 
-    // Populate dropdown with ONLY unlocked cues (never spoils undiscovered plays)
-    if (!hasDropdown) {
+    if (!isExplore) {
       this.setDropdownOpen(false);
       this.els.cueDropdown.innerHTML = "";
       return;
     }
 
-    const solvedMap = (progress && progress.solved) || {};
     this.els.cueDropdown.innerHTML = "";
-    for (let i = 0; i <= highestUnlockedIdx && i < levels.length; i++) {
-      const lv = levels[i];
-      const rec = solvedMap[lv.id];
+    levels.forEach((lv, i) => {
+      const rec = sessionSolved[lv.id];
       const item = document.createElement("button");
       item.type = "button";
       item.role = "menuitem";
       item.className = `cue-drop-item${i === currentIdx ? " current" : ""}${rec ? " solved" : ""}`;
-      const meta = rec ? `${rec.best_moves}m · ★` : "Current";
+      const meta = rec ? `${rec.moves}m · ★` : lv.act || "Act I";
       item.innerHTML = `
         <span class="drop-num">${lv.cueNumber}</span>
         <span class="drop-main">
@@ -358,7 +368,7 @@ export class BoothUI {
         }
       });
       this.els.cueDropdown.appendChild(item);
-    }
+    });
   }
 
   renderHeader(level, moves, workLights, canUndo, muted, solved = false) {
@@ -377,20 +387,29 @@ export class BoothUI {
     this.els.muteBtn.innerHTML = muted ? "🔇 Muted <kbd>M</kbd>" : "🔊 Audio <kbd>M</kbd>";
   }
 
-  renderCurtainBanner(level, moves, isLastCue, visible, selectedChoice = 1, cueScore = null) {
+  renderCurtainBanner(mode, level, moves, isLastCue, visible, selectedChoice = 1, cueScore = null) {
     if (!visible || !level) {
       this.els.curtainOverlay.classList.add("hidden");
       return;
     }
+    const isStandard = mode === "standard";
     this.els.curtainTitle.textContent = `Curtain Up! — ${level.playTitle}`;
     const parNote = moves <= level.parMoves ? "Master Lighting Engineer ★" : `Par ${level.parMoves} moves`;
-    const scorePart = typeof cueScore === "number" ? ` · ${cueScore.toLocaleString()} pts` : "";
+    const scorePart = isStandard && typeof cueScore === "number" ? ` · ${cueScore.toLocaleString()} pts` : "";
+    const modeNote = !isStandard && isLastCue ? " · Exploration Mode (switch to Standard for High Scores)" : "";
     this.els.curtainStats.textContent = `${level.sceneTitle} illuminated in ${moves} move${
       moves === 1 ? "" : "s"
-    }${scorePart} · ${parNote}`;
-    this.els.nextCueBtn.textContent = isLastCue ? "Encore: Cue 1 ↻" : "Next Cue →";
-    this.els.replayCueBtn.classList.toggle("kb-selected", selectedChoice === 0);
-    this.els.nextCueBtn.classList.toggle("kb-selected", selectedChoice === 1);
+    }${scorePart} · ${parNote}${modeNote}`;
+    this.els.nextCueBtn.textContent = isLastCue
+      ? isStandard
+        ? "New Run: Cue 1 ↻"
+        : "Replay from Cue 1 ↻"
+      : "Next Cue →";
+
+    // Standard mode is strictly forward-only; Explore mode allows Replay Cue too
+    this.els.replayCueBtn.classList.toggle("hidden", isStandard);
+    this.els.replayCueBtn.classList.toggle("kb-selected", !isStandard && selectedChoice === 0);
+    this.els.nextCueBtn.classList.toggle("kb-selected", isStandard || selectedChoice === 1);
     this.els.curtainOverlay.classList.remove("hidden");
   }
 

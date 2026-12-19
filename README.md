@@ -20,16 +20,19 @@ Step into the lighting booth of a grand theater and complete the painted cyclora
 11. ***Swan Lake*** — *Moonlit Lake* (full 2D combination gantry rails + gels)
 12. ***Othello*** — *Venetian Grand Canal* (grand finale — 3 White lamps, 6 CMY gels, stacked gobos & 3 combination gantries)
 
-## Controls
+## Controls & Modes
+- **Game Modes:**
+  - **Standard Mode (default):** Per-session linear progression from Cue 1 to Cue 12; finishing Cue 12 records your total score to the server's Global High Scores (`highscores.txt`) if it makes the Top 10.
+  - **Explore Mode:** Unlocks the Playbill dropdown and `‹` / `›` arrows to jump to any of the 12 cues freely (no High Scores; switching back to Standard resets progress to Cue 1).
 - **Select spotlight:** Click a lamp/channel or press `1`–`3`
 - **Move along batten / depth rail:** Drag spotlight, click a brass stop, or use `←` `→` `↑` `↓`
-- **Place gobos:** Drag from the Gobo Case into a slot, click-to-place, or double-click
+- **Place gobos & gels:** Drag into slots (desktop & iPad touch), tap-to-pick, or double-click/2-tap
 - **Cycle gobo slots:** `Numpad 7` / `Home` / `[` and `Numpad 9` / `PageUp` / `]`
 - **Rotate / Flip / Remove gobo:** `R` (rotate 90° CW), `H` or `F` (flip horizontal), `V` (flip vertical), `Delete` / `Backspace`
 - **Toggle lamp power:** Click dimmer switch or press `O`
-- **Work Lights (inspect target):** Click **Work Lights** or hold `Space`
+- **Work Lights / Peek Target:** Click **Work Lights** to lock, hold **👁 Hold to Peek Target**, or hold `Space`
+- **Audio Mute:** Click **Audio** or press `M`
 - **Undo:** `Ctrl+Z`
-- **Curtain Up! menu:** Arrow keys to choose **Replay Cue** / **Next Cue →**, `Enter` to confirm
 
 ## Running
 

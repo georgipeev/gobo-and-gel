@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import importlib.util
-import json
 import threading
 from datetime import datetime, timezone
 from pathlib import Path
@@ -33,20 +32,12 @@ get_public_levels = _levels_mod.get_public_levels
 project_state = _levels_mod.project_state
 
 STATIC_DIR = BASE_DIR / "static"
-PROGRESS_FILE = BASE_DIR / "progress.json"
 HIGHSCORES_FILE = BASE_DIR / "highscores.txt"
 MAX_HIGH_SCORES = 10
 
-_PROGRESS_LOCK = threading.Lock()
 _SCORES_LOCK = threading.Lock()
 
 app = FastAPI(title="Gobo & Gel")
-
-
-class SolveSubmission(BaseModel):
-    level_id: str = Field(..., min_length=1, max_length=64)
-    moves: int = Field(..., ge=0, le=100000)
-    elapsed_seconds: float = Field(default=0.0, ge=0.0, lt=864000.0)
 
 
 class HighScoreSubmission(BaseModel):
@@ -59,13 +50,6 @@ class HighScoreSubmission(BaseModel):
 class VerifyRequest(BaseModel):
     level_id: str
     lamp_states: list[dict[str, Any]]
-
-
-def calculate_cue_score(moves: int, par_moves: int) -> int:
-    """Points earned for solving a cue (1000 at Par, +50 per move under Par, -35 over Par, min 250)."""
-    if moves <= par_moves:
-        return 1000 + (par_moves - moves) * 50
-    return max(250, 1000 - (moves - par_moves) * 35)
 
 
 def _sanitize_name(raw_name: str) -> str:
@@ -135,48 +119,6 @@ def _qualifies(candidate: dict[str, Any], existing: list[dict[str, Any]]) -> boo
     return _score_sort_key(candidate) < _score_sort_key(existing[-1])
 
 
-def _read_progress_unlocked() -> dict[str, Any]:
-    if not PROGRESS_FILE.is_file():
-        return {"solved": {}, "finale_recorded": False}
-    try:
-        data = json.loads(PROGRESS_FILE.read_text(encoding="utf-8"))
-        if isinstance(data, dict) and isinstance(data.get("solved"), dict):
-            data.setdefault("finale_recorded", False)
-            return data
-    except Exception:
-        pass
-    return {"solved": {}, "finale_recorded": False}
-
-
-def _write_progress_unlocked(data: dict[str, Any]) -> None:
-    PROGRESS_FILE.write_text(json.dumps(data, indent=2), encoding="utf-8")
-
-
-def _compute_run_totals(data: dict[str, Any]) -> dict[str, Any]:
-    solved = data.get("solved", {})
-    total_score = 0
-    total_moves = 0
-    total_par = 0
-    total_time = 0.0
-    for lv in LEVELS:
-        par = int(lv["parMoves"])
-        total_par += par
-        rec = solved.get(lv["id"])
-        if isinstance(rec, dict):
-            m = int(rec.get("best_moves", par))
-            s = int(rec.get("best_score", calculate_cue_score(m, par)))
-            t = float(rec.get("best_seconds", 0.0))
-            total_moves += m
-            total_score += s
-            total_time += t
-    return {
-        "total_score": total_score,
-        "total_moves": total_moves,
-        "total_par": total_par,
-        "time_seconds": round(total_time, 1),
-    }
-
-
 @app.middleware("http")
 async def disable_code_cache(request: Request, call_next):
     response = await call_next(request)
@@ -194,75 +136,6 @@ def index() -> FileResponse:
 @app.get("/api/levels")
 def api_levels() -> JSONResponse:
     return JSONResponse({"levels": get_public_levels()}, headers={"Cache-Control": "no-store"})
-
-
-@app.get("/api/progress")
-def api_get_progress() -> JSONResponse:
-    with _PROGRESS_LOCK:
-        return JSONResponse(_read_progress_unlocked(), headers={"Cache-Control": "no-store"})
-
-
-@app.post("/api/progress")
-def api_record_progress(payload: SolveSubmission) -> JSONResponse:
-    level = next((lv for lv in LEVELS if lv["id"] == payload.level_id), None)
-    if level is None:
-        raise HTTPException(status_code=404, detail="Unknown cue ID")
-
-    cue_score = calculate_cue_score(payload.moves, int(level["parMoves"]))
-    is_last_cue = payload.level_id == LEVELS[-1]["id"]
-
-    with _PROGRESS_LOCK:
-        data = _read_progress_unlocked()
-        prev = data["solved"].get(payload.level_id)
-        best_moves = payload.moves
-        best_score = cue_score
-        best_seconds = round(float(payload.elapsed_seconds), 1)
-
-        if isinstance(prev, dict):
-            if isinstance(prev.get("best_moves"), int):
-                best_moves = min(prev["best_moves"], payload.moves)
-            if isinstance(prev.get("best_score"), int):
-                best_score = max(prev["best_score"], cue_score)
-            else:
-                best_score = max(calculate_cue_score(best_moves, int(level["parMoves"])), cue_score)
-            if isinstance(prev.get("best_seconds"), (int, float)) and prev["best_seconds"] > 0:
-                best_seconds = min(float(prev["best_seconds"]), best_seconds) if best_seconds > 0 else float(prev["best_seconds"])
-
-        data["solved"][payload.level_id] = {
-            "best_moves": best_moves,
-            "best_score": best_score,
-            "best_seconds": round(best_seconds, 1),
-            "last_solved": datetime.now(timezone.utc).isoformat(),
-        }
-
-        first_finale = bool(is_last_cue and not data.get("finale_recorded", False))
-        finale_summary: dict[str, Any] | None = None
-        if first_finale:
-            data["finale_recorded"] = True
-            totals = _compute_run_totals(data)
-            candidate = {
-                "score": totals["total_score"],
-                "total_moves": totals["total_moves"],
-                "time_seconds": totals["time_seconds"],
-                "date": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            }
-            with _SCORES_LOCK:
-                existing = _read_highscores_unlocked()
-                qualifies = _qualifies(candidate, existing)
-            finale_summary = {
-                **totals,
-                "qualifies": qualifies,
-                "scores": existing,
-            }
-
-        _write_progress_unlocked(data)
-        resp = {
-            **data,
-            "cue_score": cue_score,
-            "first_finale": first_finale,
-            "finale_summary": finale_summary,
-        }
-        return JSONResponse(resp, headers={"Cache-Control": "no-store"})
 
 
 @app.get("/api/highscores")

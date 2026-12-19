@@ -53,8 +53,8 @@ button,
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 7px 12px;
+  gap: 8px;
+  padding: 6px 11px;
   background: linear-gradient(180deg, #211726 0%, #150f19 100%);
   border: 1px solid var(--brass-dim);
   border-radius: var(--radius);
@@ -88,11 +88,52 @@ button,
   color: var(--text-muted);
 }
 
-/* Current Act Pill (becomes a Playbill dropdown once 2+ cues are unlocked) */
+/* Mode Switcher Segmented Control (Standard vs Explore) */
+.mode-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 999px;
+  background: rgba(10, 7, 15, 0.88);
+  border: 1px solid rgba(217, 172, 94, 0.34);
+  gap: 2px;
+}
+
+.mode-btn {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.mode-btn:hover:not(.active) {
+  color: var(--text-main);
+}
+
+.mode-btn.active {
+  background: linear-gradient(180deg, #b88435 0%, #835a1d 100%);
+  color: #fffbeb;
+  box-shadow: 0 0 10px rgba(217, 172, 94, 0.35);
+}
+
+/* Current Act Pill (static in Standard mode; Playbill dropdown in Explore mode) */
 .act-nav {
   display: flex;
   align-items: center;
   gap: 6px;
+}
+
+.act-nav.mode-standard .act-step-btn {
+  display: none;
+}
+
+.curtain-actions .btn.hidden {
+  display: none;
 }
 
 .act-dropdown-wrap {
@@ -103,15 +144,15 @@ button,
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  flex: 0 0 336px;
-  width: 336px;
-  padding: 5px 14px;
+  gap: 6px;
+  flex: 0 0 286px;
+  width: 286px;
+  padding: 5px 12px;
   border-radius: 999px;
   background: linear-gradient(180deg, #6e1029 0%, #440919 100%);
   border: 1px solid #f2ca78;
   color: #fff6e5;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
   box-shadow: 0 0 12px rgba(225, 29, 72, 0.32);
@@ -1268,20 +1309,36 @@ kbd {
   justify-content: flex-end;
 }
 
+@media (max-width: 1380px) {
+  .top-actions kbd {
+    display: none;
+  }
+  .top-actions {
+    gap: 5px;
+  }
+  .top-actions .btn {
+    padding: 5px 9px;
+  }
+}
+
 @media (max-width: 1180px) {
   .topbar {
-    gap: 8px;
+    gap: 6px;
     padding: 6px 10px;
   }
   .brand-sub {
     display: none;
   }
   .brand-text h1 {
-    font-size: 16px;
+    font-size: 15.5px;
+  }
+  .mode-btn {
+    padding: 4px 8px;
+    font-size: 11px;
   }
   .current-cue-pill {
-    flex: 0 0 236px;
-    width: 236px;
+    flex: 0 0 216px;
+    width: 216px;
     padding: 5px 10px;
     font-size: 11.5px;
   }
@@ -1465,6 +1522,18 @@ kbd {
   overflow: hidden;
   text-overflow: ellipsis;
   max-width: 100%;
+}
+
+@media (max-width: 1380px) {
+  .top-actions kbd {
+    display: none;
+  }
+  .top-actions {
+    gap: 5px;
+  }
+  .top-actions .btn {
+    padding: 5px 9px;
+  }
 }
 
 @media (max-width: 1180px) {

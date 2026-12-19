@@ -16,10 +16,25 @@ import { TheaterRenderer } from "./renderer.js";
 import { BoothUI } from "./ui.js";
 import { TheaterAudio } from "./audio.js";
 
+function calculateCueScore(moves, parMoves) {
+  if (moves <= parMoves) return 1000 + (parMoves - moves) * 50;
+  return Math.max(250, 1000 - (moves - parMoves) * 35);
+}
+
+function qualifiesForHighScores(candidate, existing, maxEntries = 10) {
+  if (existing.length < maxEntries) return true;
+  const last = existing[existing.length - 1];
+  if (candidate.score !== last.score) return candidate.score > last.score;
+  if (candidate.total_moves !== last.total_moves) return candidate.total_moves < last.total_moves;
+  return candidate.time_seconds < last.time_seconds;
+}
+
 class GoboAndGelApp {
   constructor() {
     this.levels = [];
-    this.progress = { solved: {} };
+    this.mode = "standard"; // "standard" (linear + highscores) | "explore" (free jump, no highscores)
+    this.sessionSolved = {}; // Per-session map: levelId -> { moves, score, seconds }
+    this.finaleRecorded = false;
     this.currentLevelIdx = 0;
     this.lampStates = [];
     this.undoStack = [];
@@ -33,7 +48,7 @@ class GoboAndGelApp {
     this.solved = false;
     this.solveTimer = null;
     this.isTransitioning = false;
-    this.curtainChoice = 1; // 0 = Replay Cue, 1 = Next Cue (default)
+    this.curtainChoice = 1; // 0 = Replay Cue (Explore), 1 = Next Cue (default)
     this.cueStartTime = performance.now();
     this.lastCueScore = null;
     this.pendingFinaleSummary = null;
@@ -46,9 +61,15 @@ class GoboAndGelApp {
     this.renderer = new TheaterRenderer(this.canvas);
     this.audio = new TheaterAudio();
     this.ui = new BoothUI({
-      onPrevCue: () => this.transitionToCue(this.currentLevelIdx - 1),
-      onNextCue: () => this.transitionToCue((this.currentLevelIdx + 1) % this.levels.length),
-      onSelectCue: (idx) => this.transitionToCue(idx),
+      onSetMode: (mode) => this.setMode(mode),
+      onPrevCue: () => {
+        if (this.mode === "explore") this.transitionToCue(this.currentLevelIdx - 1);
+      },
+      onNextCue: () => this.handleNextCue(),
+      onSelectCue: (idx) => {
+        if (this.mode === "explore") this.transitionToCue(idx);
+      },
+      onStartNewStandardRun: () => this.startNewStandardRun(),
       onOpenHighscores: () => this.openHighscores(),
       onSubmitHighscore: (name) => this.submitHighscore(name),
       onSelectLamp: (li) => this.selectLamp(li),
@@ -86,27 +107,10 @@ class GoboAndGelApp {
     return this.workLightsToggled || this.workLightsHeld;
   }
 
-  /** Highest cue index unlocked through sequential play (never spoils future plays). */
-  get highestUnlockedIdx() {
-    if (this.levels.length === 0) return 0;
-    const solvedMap = (this.progress && this.progress.solved) || {};
-    let unlocked = 0;
-    for (let i = 0; i < this.levels.length; i++) {
-      if (solvedMap[this.levels[i].id]) {
-        unlocked = Math.min(this.levels.length - 1, i + 1);
-      }
-    }
-    return Math.max(unlocked, this.currentLevelIdx);
-  }
-
   async init() {
     try {
-      const [lvRes, progRes] = await Promise.all([
-        fetch("api/levels"),
-        fetch("api/progress"),
-      ]);
+      const lvRes = await fetch("api/levels");
       const lvData = await lvRes.json();
-      const progData = await progRes.json();
       this.levels = lvData.levels || [];
       // Shuffle each cue's Gobo Case & Gel Folio order so tray positions never hint at lamp assignments
       const shuffleInPlace = (arr) => {
@@ -120,12 +124,14 @@ class GoboAndGelApp {
         shuffleInPlace(lv.gobos);
         shuffleInPlace(lv.gels);
       }
-      this.progress = progData || { solved: {} };
       for (const lv of this.levels) {
         this.renderer.preloadBackdrop(lv.backdrop);
       }
       if (this.levels.length > 0) {
-        // Start with curtains closed, load Cue 1 behind them, then dramatically part open!
+        // Start every session in Standard Mode on Cue 1 with curtains closed, then draw open!
+        this.mode = "standard";
+        this.sessionSolved = {};
+        this.finaleRecorded = false;
         this.renderer.curtainClosed = 1.0;
         this.loadCue(0);
         this.isTransitioning = true;
@@ -139,11 +145,51 @@ class GoboAndGelApp {
     requestAnimationFrame((t) => this._loop(t));
   }
 
+  /** Switch between Standard (linear + High Scores) and Explore (any cue, no High Scores). */
+  setMode(nextMode) {
+    if (nextMode !== "standard" && nextMode !== "explore") return;
+    if (this.mode === nextMode || this.isTransitioning) return;
+
+    this.ui.closeModals();
+    if (nextMode === "standard") {
+      // Switching from Exploration -> Standard resets per-session progress & returns cleanly to Cue 1
+      this.startNewStandardRun();
+    } else {
+      // Switching from Standard -> Exploration unlocks free Playbill navigation (no High Scores)
+      this.mode = "explore";
+      this.pendingFinaleSummary = null;
+      this.audio.playSfx("switch");
+      this.refreshUI();
+    }
+  }
+
+  startNewStandardRun() {
+    if (this.isTransitioning || this.levels.length === 0) return;
+    this.mode = "standard";
+    this.sessionSolved = {};
+    this.finaleRecorded = false;
+    this.pendingFinaleSummary = null;
+    this.transitionToCue(0, true);
+  }
+
+  handleNextCue() {
+    if (this.mode === "standard") {
+      if (!this.solved) return;
+      if (this.currentLevelIdx >= this.levels.length - 1) {
+        this.startNewStandardRun();
+      } else {
+        this.transitionToCue(this.currentLevelIdx + 1, true);
+      }
+    } else {
+      this.transitionToCue((this.currentLevelIdx + 1) % this.levels.length, true);
+    }
+  }
+
   /** Smooth theatrical curtain close -> swap cue -> curtain open transition. */
-  transitionToCue(targetIdx) {
+  transitionToCue(targetIdx, force = false) {
     if (this.isTransitioning) return;
     if (targetIdx < 0 || targetIdx >= this.levels.length) return;
-    if (targetIdx > this.highestUnlockedIdx && !this.solved) return;
+    if (!force && this.mode === "standard") return;
 
     if (this.solveTimer) {
       clearTimeout(this.solveTimer);
@@ -151,7 +197,8 @@ class GoboAndGelApp {
     }
 
     this.isTransitioning = true;
-    this.ui.renderCurtainBanner(this.level, this.moves, false, false);
+    this.ui.setDropdownOpen(false);
+    this.ui.renderCurtainBanner(this.mode, this.level, this.moves, false, false);
     this.audio.playSfx("blackout");
 
     this.renderer.animateCurtains(1.0, 0.68, 0, () => {
@@ -495,34 +542,70 @@ class GoboAndGelApp {
     this.renderer.triggerCelebration();
     this.audio.playSfx("curtain");
 
-    const elapsedSec = Math.max(0.1, (performance.now() - this.cueStartTime) / 1000);
-    let showFinale = false;
+    const elapsedSec = Math.max(0.1, Number(((performance.now() - this.cueStartTime) / 1000).toFixed(1)));
+    const cueScore = calculateCueScore(this.moves, this.level.parMoves);
+    this.lastCueScore = cueScore;
 
-    try {
-      const res = await fetch("api/progress", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          level_id: this.level.id,
-          moves: this.moves,
-          elapsed_seconds: Number(elapsedSec.toFixed(1)),
-        }),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        this.progress = data;
-        this.lastCueScore = typeof data.cue_score === "number" ? data.cue_score : null;
-        if (data.first_finale && data.finale_summary) {
-          this.pendingFinaleSummary = data.finale_summary;
-          showFinale = true;
+    // Record per-session completion (preserve first solve in Standard mode for fair scoring)
+    if (!this.sessionSolved[this.level.id] || this.mode === "explore") {
+      this.sessionSolved[this.level.id] = {
+        moves: this.moves,
+        score: cueScore,
+        seconds: elapsedSec,
+      };
+    }
+
+    // Standard mode ONLY: completing Cue 12 for the first time in this run checks & records High Score!
+    const isLastCue = this.currentLevelIdx === this.levels.length - 1;
+    let showFinale = false;
+    if (this.mode === "standard" && isLastCue && !this.finaleRecorded) {
+      this.finaleRecorded = true;
+      let totalScore = 0;
+      let totalMoves = 0;
+      let totalPar = 0;
+      let totalTime = 0;
+      for (const lv of this.levels) {
+        totalPar += lv.parMoves;
+        const rec = this.sessionSolved[lv.id];
+        if (rec) {
+          totalScore += rec.score;
+          totalMoves += rec.moves;
+          totalTime += rec.seconds;
         }
       }
-    } catch {
-      // Local play continues smoothly
+      totalTime = Number(totalTime.toFixed(1));
+
+      let existingScores = [];
+      let maxEntries = 10;
+      try {
+        const res = await fetch("api/highscores");
+        if (res.ok) {
+          const data = await res.json();
+          existingScores = data.scores || [];
+          maxEntries = data.max_entries || 10;
+        }
+      } catch {
+        // Fallback to empty board on network issue
+      }
+
+      const qualifies = qualifiesForHighScores(
+        { score: totalScore, total_moves: totalMoves, time_seconds: totalTime },
+        existingScores,
+        maxEntries
+      );
+      this.pendingFinaleSummary = {
+        total_score: totalScore,
+        total_moves: totalMoves,
+        total_par: totalPar,
+        time_seconds: totalTime,
+        qualifies,
+        scores: existingScores,
+      };
+      showFinale = true;
     }
+
     this.refreshUI();
     if (showFinale && this.pendingFinaleSummary) {
-      // Brief pause so the player admires the lit Venetian finale before Standing Ovation opens
       setTimeout(() => {
         if (this.pendingFinaleSummary) {
           this.ui.showFinaleModal(this.pendingFinaleSummary);
@@ -567,21 +650,15 @@ class GoboAndGelApp {
 
   refreshUI() {
     if (!this.level || !this.evaluation) return;
-    const isSolvedCue = !!(this.progress && this.progress.solved && this.progress.solved[this.level.id]);
-    const canPrev = this.currentLevelIdx > 0;
-    const canNext =
-      this.currentLevelIdx < this.levels.length - 1 &&
-      (this.currentLevelIdx < this.highestUnlockedIdx || this.solved);
+    const isSolvedCue = !!this.sessionSolved[this.level.id];
 
-    this.ui.renderCurrentAct(
+    this.ui.renderModeAndAct(
+      this.mode,
       this.level,
       this.currentLevelIdx,
       this.levels,
-      this.highestUnlockedIdx,
-      this.progress,
-      isSolvedCue || this.solved,
-      canPrev,
-      canNext
+      this.sessionSolved,
+      isSolvedCue || this.solved
     );
     this.ui.renderHeader(
       this.level,
@@ -599,6 +676,7 @@ class GoboAndGelApp {
       this.selectedSlot
     );
     this.ui.renderCurtainBanner(
+      this.mode,
       this.level,
       this.moves,
       this.currentLevelIdx === this.levels.length - 1,
@@ -697,9 +775,9 @@ class GoboAndGelApp {
 
       if (this.ui.isAnyModalOpen()) return;
 
-      // Curtain Up! dialog keyboard navigation (Arrow keys to cycle, Enter to confirm)
+      // Curtain Up! dialog keyboard navigation (Arrow keys to cycle in Explore mode, Enter to confirm)
       if (this.solved && !this.isTransitioning) {
-        if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) {
+        if (this.mode === "explore" && ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) {
           e.preventDefault();
           this.curtainChoice = this.curtainChoice === 1 ? 0 : 1;
           this.audio.playSfx("switch");
@@ -708,10 +786,10 @@ class GoboAndGelApp {
         }
         if (e.key === "Enter") {
           e.preventDefault();
-          if (this.curtainChoice === 0) {
+          if (this.mode === "explore" && this.curtainChoice === 0) {
             this.resetCue();
           } else {
-            this.transitionToCue((this.currentLevelIdx + 1) % this.levels.length);
+            this.handleNextCue();
           }
           return;
         }
