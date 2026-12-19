@@ -70,6 +70,7 @@ export class BoothUI {
       prevCueBtn: document.getElementById("prevCueBtn"),
       nextNavBtn: document.getElementById("nextNavBtn"),
       currentCueBadge: document.getElementById("currentCueBadge"),
+      cueDropdown: document.getElementById("cueDropdown"),
       playTitle: document.getElementById("playTitle"),
       sceneSubtitle: document.getElementById("sceneSubtitle"),
       briefingText: document.getElementById("briefingText"),
@@ -80,9 +81,23 @@ export class BoothUI {
       undoBtn: document.getElementById("undoBtn"),
       resetBtn: document.getElementById("resetBtn"),
       muteBtn: document.getElementById("muteBtn"),
+      highscoresBtn: document.getElementById("highscoresBtn"),
       helpBtn: document.getElementById("helpBtn"),
       helpModal: document.getElementById("helpModal"),
       closeHelpBtn: document.getElementById("closeHelpBtn"),
+      highscoresModal: document.getElementById("highscoresModal"),
+      closeHsBtn: document.getElementById("closeHsBtn"),
+      closeHsFootBtn: document.getElementById("closeHsFootBtn"),
+      hsTableWrap: document.getElementById("hsTableWrap"),
+      finaleModal: document.getElementById("finaleModal"),
+      finaleStats: document.getElementById("finaleStats"),
+      hsEntryForm: document.getElementById("hsEntryForm"),
+      hsNameInput: document.getElementById("hsNameInput"),
+      hsSaveBtn: document.getElementById("hsSaveBtn"),
+      hsStatusMsg: document.getElementById("hsStatusMsg"),
+      finaleHsTableWrap: document.getElementById("finaleHsTableWrap"),
+      finaleStayBtn: document.getElementById("finaleStayBtn"),
+      finaleEncoreBtn: document.getElementById("finaleEncoreBtn"),
       dimmerRack: document.getElementById("dimmerRack"),
       goboTray: document.getElementById("goboTray"),
       gelPanel: document.getElementById("gelPanel"),
@@ -93,6 +108,7 @@ export class BoothUI {
       nextCueBtn: document.getElementById("nextCueBtn"),
       replayCueBtn: document.getElementById("replayCueBtn"),
     };
+    this.dropdownOpen = false;
 
     this._bindStaticButtons();
     this._bindGlobalTouchDrag();
@@ -112,6 +128,40 @@ export class BoothUI {
     });
     this.els.nextCueBtn.addEventListener("click", () => this.cb.onNextCue());
     this.els.replayCueBtn.addEventListener("click", () => this.cb.onReset());
+
+    // Act Playbill dropdown toggle (active only when 2+ unlocked cues exist)
+    this.els.currentCueBadge.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (this.els.currentCueBadge.disabled) return;
+      this.setDropdownOpen(!this.dropdownOpen);
+    });
+    document.addEventListener("click", (e) => {
+      if (this.dropdownOpen && !e.target.closest(".act-dropdown-wrap")) {
+        this.setDropdownOpen(false);
+      }
+    });
+
+    // Global High Scores modal
+    this.els.highscoresBtn.addEventListener("click", () => this.cb.onOpenHighscores());
+    const closeHs = () => this.els.highscoresModal.classList.add("hidden");
+    this.els.closeHsBtn.addEventListener("click", closeHs);
+    this.els.closeHsFootBtn.addEventListener("click", closeHs);
+    this.els.highscoresModal.addEventListener("click", (e) => {
+      if (e.target === this.els.highscoresModal) closeHs();
+    });
+
+    // Grand Finale Standing Ovation modal & high score submission form
+    this.els.finaleStayBtn.addEventListener("click", () => this.els.finaleModal.classList.add("hidden"));
+    this.els.finaleEncoreBtn.addEventListener("click", () => {
+      this.els.finaleModal.classList.add("hidden");
+      this.cb.onSelectCue(0);
+    });
+    this.els.hsEntryForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = this.els.hsNameInput.value.trim();
+      if (!name) return;
+      this.cb.onSubmitHighscore(name);
+    });
 
     // Thumb-friendly Hold-to-Peek Target button (momentary Spacebar equivalent!)
     const peekBtn = this.els.peekTargetBtn;
@@ -240,15 +290,75 @@ export class BoothUI {
     this.clearPicked();
   }
 
-  renderCurrentAct(level, currentIdx, totalCount, isSolved, canPrev, canNext) {
+  setDropdownOpen(open) {
+    this.dropdownOpen = !!open;
+    this.els.cueDropdown.classList.toggle("hidden", !this.dropdownOpen);
+    this.els.currentCueBadge.setAttribute("aria-expanded", String(this.dropdownOpen));
+  }
+
+  closeModals() {
+    this.setDropdownOpen(false);
+    this.els.helpModal.classList.add("hidden");
+    this.els.highscoresModal.classList.add("hidden");
+  }
+
+  isAnyModalOpen() {
+    return (
+      !this.els.helpModal.classList.contains("hidden") ||
+      !this.els.highscoresModal.classList.contains("hidden") ||
+      !this.els.finaleModal.classList.contains("hidden")
+    );
+  }
+
+  renderCurrentAct(level, currentIdx, levels, highestUnlockedIdx, progress, isSolved, canPrev, canNext) {
     this.els.prevCueBtn.disabled = !canPrev;
     this.els.nextNavBtn.disabled = !canNext;
+    const hasDropdown = highestUnlockedIdx >= 1;
+    this.els.currentCueBadge.disabled = !hasDropdown;
+    this.els.currentCueBadge.classList.toggle("is-dropdown", hasDropdown);
+    this.els.currentCueBadge.title = hasDropdown ? "Jump to any unlocked cue" : "";
     this.els.currentCueBadge.innerHTML = `
       <span class="cue-num">${level.cueNumber}</span>
       <span class="cue-title-only">${level.act || "Act I"} · ${level.playTitle}</span>
-      <span class="cue-of">(${currentIdx + 1}/${totalCount})</span>
+      <span class="cue-of">(${currentIdx + 1}/${levels.length})</span>
       ${isSolved ? '<span class="cue-check" title="Cue Solved">★</span>' : ""}
+      ${hasDropdown ? '<span class="cue-caret" aria-hidden="true">▾</span>' : ""}
     `;
+
+    // Populate dropdown with ONLY unlocked cues (never spoils undiscovered plays)
+    if (!hasDropdown) {
+      this.setDropdownOpen(false);
+      this.els.cueDropdown.innerHTML = "";
+      return;
+    }
+
+    const solvedMap = (progress && progress.solved) || {};
+    this.els.cueDropdown.innerHTML = "";
+    for (let i = 0; i <= highestUnlockedIdx && i < levels.length; i++) {
+      const lv = levels[i];
+      const rec = solvedMap[lv.id];
+      const item = document.createElement("button");
+      item.type = "button";
+      item.role = "menuitem";
+      item.className = `cue-drop-item${i === currentIdx ? " current" : ""}${rec ? " solved" : ""}`;
+      const meta = rec ? `${rec.best_moves}m · ★` : "Current";
+      item.innerHTML = `
+        <span class="drop-num">${lv.cueNumber}</span>
+        <span class="drop-main">
+          <span class="drop-title">${lv.act || "Act I"} · ${lv.playTitle}</span>
+          <span class="drop-scene">${lv.sceneTitle}</span>
+        </span>
+        <span class="drop-meta">${meta}</span>
+      `;
+      item.addEventListener("click", (e) => {
+        e.stopPropagation();
+        this.setDropdownOpen(false);
+        if (i !== currentIdx) {
+          this.cb.onSelectCue(i);
+        }
+      });
+      this.els.cueDropdown.appendChild(item);
+    }
   }
 
   renderHeader(level, moves, workLights, canUndo, muted, solved = false) {
@@ -264,21 +374,111 @@ export class BoothUI {
       this.els.peekTargetBtn.classList.toggle("hidden", solved);
     }
     this.els.undoBtn.disabled = !canUndo;
-    this.els.muteBtn.textContent = muted ? "🔇 Muted" : "🔊 Audio";
+    this.els.muteBtn.innerHTML = muted ? "🔇 Muted <kbd>M</kbd>" : "🔊 Audio <kbd>M</kbd>";
   }
 
-  renderCurtainBanner(level, moves, isLastCue, visible, selectedChoice = 1) {
+  renderCurtainBanner(level, moves, isLastCue, visible, selectedChoice = 1, cueScore = null) {
     if (!visible || !level) {
       this.els.curtainOverlay.classList.add("hidden");
       return;
     }
     this.els.curtainTitle.textContent = `Curtain Up! — ${level.playTitle}`;
     const parNote = moves <= level.parMoves ? "Master Lighting Engineer ★" : `Par ${level.parMoves} moves`;
-    this.els.curtainStats.textContent = `${level.sceneTitle} illuminated in ${moves} move${moves === 1 ? "" : "s"} · ${parNote}`;
+    const scorePart = typeof cueScore === "number" ? ` · ${cueScore.toLocaleString()} pts` : "";
+    this.els.curtainStats.textContent = `${level.sceneTitle} illuminated in ${moves} move${
+      moves === 1 ? "" : "s"
+    }${scorePart} · ${parNote}`;
     this.els.nextCueBtn.textContent = isLastCue ? "Encore: Cue 1 ↻" : "Next Cue →";
     this.els.replayCueBtn.classList.toggle("kb-selected", selectedChoice === 0);
     this.els.nextCueBtn.classList.toggle("kb-selected", selectedChoice === 1);
     this.els.curtainOverlay.classList.remove("hidden");
+  }
+
+  _formatTime(sec) {
+    const s = Math.max(0, Math.round(Number(sec) || 0));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${m}:${String(r).padStart(2, "0")}`;
+  }
+
+  _escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  _renderScoresTableHtml(scores, highlightRank = null) {
+    if (!scores || scores.length === 0) {
+      return `<p class="hs-empty">No Opening Night scores recorded yet. Complete all 12 cues to claim #1!</p>`;
+    }
+    const rows = scores
+      .map((e, i) => {
+        const rank = i + 1;
+        const medal = rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : `#${rank}`;
+        const cls = highlightRank === rank ? " class=\"hs-row-new\"" : "";
+        return `<tr${cls}>
+          <td class="hs-rank">${medal}</td>
+          <td class="hs-name">${this._escapeHtml(e.name)}</td>
+          <td class="hs-score">${Number(e.score).toLocaleString()}</td>
+          <td class="hs-moves">${e.total_moves}</td>
+          <td class="hs-time">${this._formatTime(e.time_seconds)}</td>
+        </tr>`;
+      })
+      .join("");
+    return `<table class="hs-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Engineer</th>
+          <th>Score</th>
+          <th>Moves</th>
+          <th>Time</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+  }
+
+  showHighscoresModal(scores) {
+    this.els.hsTableWrap.innerHTML = this._renderScoresTableHtml(scores);
+    this.els.highscoresModal.classList.remove("hidden");
+  }
+
+  showFinaleModal(summary) {
+    this.els.finaleStats.innerHTML = `
+      <div class="stat-pill"><span>Total Score</span><strong>${Number(summary.total_score).toLocaleString()}</strong></div>
+      <div class="stat-pill"><span>Total Moves</span><strong>${summary.total_moves} <small>/ Par ${summary.total_par}</small></strong></div>
+      <div class="stat-pill"><span>Stage Time</span><strong>${this._formatTime(summary.time_seconds)}</strong></div>
+    `;
+    this.els.finaleHsTableWrap.innerHTML = this._renderScoresTableHtml(summary.scores || []);
+    this.els.hsStatusMsg.classList.add("hidden");
+    this.els.hsStatusMsg.textContent = "";
+
+    if (summary.qualifies) {
+      this.els.hsEntryForm.classList.remove("hidden");
+      this.els.hsSaveBtn.disabled = false;
+      this.els.hsNameInput.disabled = false;
+      this.els.hsNameInput.value = "";
+      setTimeout(() => this.els.hsNameInput.focus(), 60);
+    } else {
+      this.els.hsEntryForm.classList.add("hidden");
+      this.els.hsStatusMsg.textContent = "Bravo! Replay earlier cues for fewer moves to break into the Top 10.";
+      this.els.hsStatusMsg.classList.remove("hidden");
+    }
+    this.els.finaleModal.classList.remove("hidden");
+  }
+
+  updateFinaleAfterSubmit(res) {
+    this.els.hsEntryForm.classList.add("hidden");
+    if (res.saved) {
+      this.els.hsStatusMsg.textContent = `🏆 Score recorded! Ranked #${res.rank} in the Playbill Hall of Fame.`;
+    } else {
+      this.els.hsStatusMsg.textContent = "Score did not make the Top 10 this time.";
+    }
+    this.els.hsStatusMsg.classList.remove("hidden");
+    this.els.finaleHsTableWrap.innerHTML = this._renderScoresTableHtml(res.scores || [], res.rank);
   }
 
   renderConsole(level, lampStates, evaluation, selectedLamp, selectedSlot) {

@@ -20,10 +20,20 @@
         </div>
       </div>
 
-      <!-- Current Act only (future plays stay hidden until unlocked!) -->
+      <!-- Current Act only (becomes a dropdown once 2+ cues are unlocked!) -->
       <nav class="act-nav" aria-label="Current Cue">
         <button id="prevCueBtn" class="btn btn-icon" type="button" title="Previous cue" disabled>‹</button>
-        <div id="currentCueBadge" class="current-cue-pill">Loading…</div>
+        <div class="act-dropdown-wrap">
+          <button
+            id="currentCueBadge"
+            class="current-cue-pill"
+            type="button"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            disabled
+          >Loading…</button>
+          <div id="cueDropdown" class="cue-dropdown hidden" role="menu" aria-label="Unlocked Cues"></div>
+        </div>
         <button id="nextNavBtn" class="btn btn-icon" type="button" title="Next unlocked cue" disabled>›</button>
       </nav>
 
@@ -38,7 +48,8 @@
         </button>
         <button id="undoBtn" class="btn" type="button" title="Undo (Ctrl+Z)" disabled>↶ Undo</button>
         <button id="resetBtn" class="btn" type="button" title="Reset current cue">↻ Reset</button>
-        <button id="muteBtn" class="btn" type="button" title="Mute / Unmute music & SFX">🔊 Audio</button>
+        <button id="muteBtn" class="btn" type="button" title="Mute / Unmute music &amp; SFX (M)">🔊 Audio <kbd>M</kbd></button>
+        <button id="highscoresBtn" class="btn btn-icon" type="button" title="Global High Scores">🏆</button>
         <button id="helpBtn" class="btn btn-icon" type="button" title="Lighting Booth Guide">?</button>
       </div>
     </header>
@@ -130,8 +141,49 @@
         <li><strong>Subtractive Gels (Act II, On Lamp):</strong> Gels filter a spotlight's channels via intersection (<code>Base &amp; Gel₁ &amp; Gel₂</code>). Stack <span class="c-y">Yellow</span> + <span class="c-m">Magenta</span> on a White lamp to get <strong>Red</strong>, <span class="c-y">Yellow</span> + <span class="c-c">Cyan</span> for <strong>Green</strong>, or <span class="c-c">Cyan</span> + <span class="c-m">Magenta</span> for <strong>Blue</strong>!</li>
         <li><strong>Pre-Set Battens &amp; Combination Rails:</strong> Drag spotlights along their brass tracks (or click stops / use arrow keys). Depth stops scale the beam cleanly: <strong>Upstage 0.5×</strong> (halved), <strong>Midstage 1×</strong> (normal), <strong>Downstage 2×</strong> (doubled).</li>
         <li><strong>Gobo Stacking &amp; Slot Shortcuts:</strong> Place gobos into lamp slots (drag, click-to-place, or double-click). Cycle slots on the selected lamp with <kbd>Numpad 7</kbd>/<kbd>Home</kbd> and <kbd>Numpad 9</kbd>/<kbd>PgUp</kbd> (or <kbd>[</kbd>/<kbd>]</kbd>). Rotate (<kbd>R</kbd>) or flip (<kbd>H</kbd>/<kbd>V</kbd>).</li>
-        <li><strong>Work Lights &amp; Dimmers:</strong> Toggle individual lamps (<kbd>O</kbd> or switch), tap <em>Work Lights</em> to lock target view, or press &amp; hold <strong>👁 Hold to Peek Target</strong> (or hold <kbd>Space</kbd>) to momentarily black out stage lights and compare against the target.</li>
+        <li><strong>Work Lights, Audio &amp; Dimmers:</strong> Toggle individual lamps (<kbd>O</kbd> or switch), tap <em>Work Lights</em> to lock target view, press &amp; hold <strong>👁 Hold to Peek Target</strong> (or hold <kbd>Space</kbd>) to peek at the target, and press <kbd>M</kbd> to toggle music &amp; SFX.</li>
       </ul>
+    </div>
+  </div>
+
+  <!-- Global High Scores Modal -->
+  <div id="highscoresModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="hsHeading">
+    <div class="modal-card hs-modal-card">
+      <div class="modal-head">
+        <h3 id="hsHeading">🏆 Global High Scores</h3>
+        <button id="closeHsBtn" class="btn btn-icon" type="button" aria-label="Close">×</button>
+      </div>
+      <p class="hs-subtitle">Top total scores across all 12 cues (fewer total moves &amp; faster time break ties).</p>
+      <div id="hsTableWrap" class="hs-table-wrap"></div>
+      <div class="modal-foot">
+        <button id="closeHsFootBtn" class="btn btn-primary" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Grand Finale Standing Ovation Modal (First-Time Cue 12 Completion) -->
+  <div id="finaleModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="finaleHeading">
+    <div class="modal-card finale-card">
+      <div class="curtain-ribbon">✦ STANDING OVATION — ALL 12 CUES COMPLETE ✦</div>
+      <h3 id="finaleHeading">Master of Gobo &amp; Gel!</h3>
+      <p class="finale-sub">You illuminated every play across Act I and Act II — from Verona to the Venetian Grand Canal.</p>
+      <div id="finaleStats" class="finale-stats"></div>
+
+      <form id="hsEntryForm" class="hs-entry-form hidden">
+        <label for="hsNameInput" class="hs-entry-label">🏆 New High Score! Enter your name for the Playbill Hall of Fame:</label>
+        <div class="hs-entry-row">
+          <input id="hsNameInput" type="text" maxlength="24" placeholder="Your name" autocomplete="nickname" required />
+          <button id="hsSaveBtn" type="submit" class="btn btn-primary">Save Score</button>
+        </div>
+      </form>
+      <div id="hsStatusMsg" class="hs-status hidden"></div>
+
+      <div id="finaleHsTableWrap" class="hs-table-wrap"></div>
+
+      <div class="curtain-actions">
+        <button id="finaleStayBtn" class="btn" type="button">Admire Stage</button>
+        <button id="finaleEncoreBtn" class="btn btn-primary" type="button">Encore: Cue 1 ↻</button>
+      </div>
     </div>
   </div>
 

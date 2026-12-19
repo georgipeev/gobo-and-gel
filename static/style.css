@@ -88,11 +88,15 @@ button,
   color: var(--text-muted);
 }
 
-/* Current Act Pill (discovery-friendly: shows ONLY current cue) */
+/* Current Act Pill (becomes a Playbill dropdown once 2+ cues are unlocked) */
 .act-nav {
   display: flex;
   align-items: center;
   gap: 6px;
+}
+
+.act-dropdown-wrap {
+  position: relative;
 }
 
 .current-cue-pill {
@@ -111,6 +115,117 @@ button,
   font-weight: 600;
   white-space: nowrap;
   box-shadow: 0 0 12px rgba(225, 29, 72, 0.32);
+  cursor: default;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+}
+
+.current-cue-pill.is-dropdown {
+  cursor: pointer;
+}
+
+.current-cue-pill.is-dropdown:hover {
+  filter: brightness(1.12);
+  box-shadow: 0 0 16px rgba(242, 202, 120, 0.42);
+}
+
+.cue-caret {
+  font-size: 11px;
+  color: #f9dfb0;
+  margin-left: 2px;
+}
+
+.cue-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 100%;
+  min-width: 310px;
+  max-height: 360px;
+  overflow-y: auto;
+  background: linear-gradient(180deg, #211626 0%, #140e19 100%);
+  border: 1.5px solid var(--brass);
+  border-radius: 12px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.82);
+  z-index: 60;
+}
+
+.cue-dropdown.hidden {
+  display: none;
+}
+
+.cue-drop-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-main);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.cue-drop-item:hover {
+  background: rgba(217, 172, 94, 0.12);
+  border-color: rgba(217, 172, 94, 0.36);
+}
+
+.cue-drop-item.current {
+  background: linear-gradient(90deg, rgba(136, 19, 55, 0.55) 0%, rgba(76, 12, 34, 0.35) 100%);
+  border-color: rgba(242, 202, 120, 0.65);
+}
+
+.drop-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(217, 172, 94, 0.42);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fae3b8;
+  flex-shrink: 0;
+}
+
+.drop-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.drop-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff6e5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.drop-scene {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.drop-meta {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #fbbf24;
+  flex-shrink: 0;
 }
 
 .current-cue-pill .cue-title-only {
@@ -969,6 +1084,189 @@ kbd {
 .c-m { color: #f042ff; font-weight: 700; }
 .c-c { color: #2ef2ff; font-weight: 700; }
 .c-w { color: #ffffff; font-weight: 700; }
+
+/* ---------- Global High Scores & Grand Finale Modals ---------- */
+.hs-modal-card,
+.finale-card {
+  max-width: 580px;
+}
+
+.finale-card {
+  text-align: center;
+}
+
+.finale-card h3 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 24px;
+  color: #fff6e5;
+  margin-bottom: 5px;
+}
+
+.hs-subtitle,
+.finale-sub {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+  line-height: 1.4;
+}
+
+.finale-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.stat-pill {
+  background: rgba(10, 7, 15, 0.85);
+  border: 1px solid rgba(217, 172, 94, 0.3);
+  border-radius: 9px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stat-pill span {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.stat-pill strong {
+  font-size: 17px;
+  color: #fde68a;
+}
+
+.stat-pill small {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.hs-entry-form {
+  background: rgba(136, 19, 55, 0.24);
+  border: 1px solid rgba(242, 202, 120, 0.55);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  text-align: left;
+}
+
+.hs-entry-form.hidden,
+.hs-status.hidden {
+  display: none;
+}
+
+.hs-entry-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fde68a;
+  margin-bottom: 7px;
+}
+
+.hs-entry-row {
+  display: flex;
+  gap: 8px;
+}
+
+#hsNameInput {
+  flex: 1;
+  padding: 7px 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(217, 172, 94, 0.45);
+  background: #100c16;
+  color: var(--text-main);
+  font-size: 13px;
+  outline: none;
+}
+
+#hsNameInput:focus {
+  border-color: #fde68a;
+  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.28);
+}
+
+.hs-status {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #fde68a;
+  background: rgba(180, 83, 9, 0.22);
+  border: 1px solid rgba(251, 191, 36, 0.4);
+  border-radius: 8px;
+  padding: 7px 10px;
+  margin-bottom: 12px;
+}
+
+.hs-table-wrap {
+  max-height: 260px;
+  overflow-y: auto;
+  margin-bottom: 14px;
+  border: 1px solid rgba(217, 172, 94, 0.22);
+  border-radius: 9px;
+  background: rgba(10, 7, 15, 0.72);
+}
+
+.hs-empty {
+  padding: 18px 14px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.hs-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  text-align: left;
+}
+
+.hs-table th {
+  padding: 7px 10px;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--brass);
+  border-bottom: 1px solid rgba(217, 172, 94, 0.24);
+  background: rgba(24, 17, 30, 0.9);
+}
+
+.hs-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  color: var(--text-main);
+}
+
+.hs-table tr:last-child td {
+  border-bottom: none;
+}
+
+.hs-table tr.hs-row-new td {
+  background: rgba(251, 191, 36, 0.16);
+  color: #fffbeb;
+  font-weight: 700;
+}
+
+.hs-rank {
+  width: 42px;
+  font-weight: 700;
+}
+
+.hs-score {
+  font-weight: 700;
+  color: #fde68a;
+}
+
+.hs-moves,
+.hs-time {
+  color: var(--text-muted);
+}
+
+.modal-foot {
+  display: flex;
+  justify-content: flex-end;
+}
 
 @media (max-width: 1180px) {
   .topbar {

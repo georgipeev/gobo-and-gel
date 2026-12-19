@@ -34,6 +34,9 @@ class GoboAndGelApp {
     this.solveTimer = null;
     this.isTransitioning = false;
     this.curtainChoice = 1; // 0 = Replay Cue, 1 = Next Cue (default)
+    this.cueStartTime = performance.now();
+    this.lastCueScore = null;
+    this.pendingFinaleSummary = null;
 
     this.dragState = null;
     this.lastTime = performance.now();
@@ -45,6 +48,9 @@ class GoboAndGelApp {
     this.ui = new BoothUI({
       onPrevCue: () => this.transitionToCue(this.currentLevelIdx - 1),
       onNextCue: () => this.transitionToCue((this.currentLevelIdx + 1) % this.levels.length),
+      onSelectCue: (idx) => this.transitionToCue(idx),
+      onOpenHighscores: () => this.openHighscores(),
+      onSubmitHighscore: (name) => this.submitHighscore(name),
       onSelectLamp: (li) => this.selectLamp(li),
       onSelectSlot: (li, si) => this.selectSlot(li, si),
       onToggleLamp: (li) => this.toggleLamp(li),
@@ -171,6 +177,8 @@ class GoboAndGelApp {
     this.workLightsToggled = false;
     this.workLightsHeld = false;
     this.solved = false;
+    this.cueStartTime = performance.now();
+    this.lastCueScore = null;
     this.ui.clearPickedGobo();
 
     this.renderer.resetForLevel(this.level, this.lampStates);
@@ -487,19 +495,74 @@ class GoboAndGelApp {
     this.renderer.triggerCelebration();
     this.audio.playSfx("curtain");
 
+    const elapsedSec = Math.max(0.1, (performance.now() - this.cueStartTime) / 1000);
+    let showFinale = false;
+
     try {
       const res = await fetch("api/progress", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ level_id: this.level.id, moves: this.moves }),
+        body: JSON.stringify({
+          level_id: this.level.id,
+          moves: this.moves,
+          elapsed_seconds: Number(elapsedSec.toFixed(1)),
+        }),
       });
       if (res.ok) {
-        this.progress = await res.json();
+        const data = await res.json();
+        this.progress = data;
+        this.lastCueScore = typeof data.cue_score === "number" ? data.cue_score : null;
+        if (data.first_finale && data.finale_summary) {
+          this.pendingFinaleSummary = data.finale_summary;
+          showFinale = true;
+        }
       }
     } catch {
       // Local play continues smoothly
     }
     this.refreshUI();
+    if (showFinale && this.pendingFinaleSummary) {
+      // Brief pause so the player admires the lit Venetian finale before Standing Ovation opens
+      setTimeout(() => {
+        if (this.pendingFinaleSummary) {
+          this.ui.showFinaleModal(this.pendingFinaleSummary);
+        }
+      }, 950);
+    }
+  }
+
+  async openHighscores() {
+    try {
+      const res = await fetch("api/highscores");
+      const data = res.ok ? await res.json() : { scores: [] };
+      this.ui.showHighscoresModal(data.scores || []);
+    } catch {
+      this.ui.showHighscoresModal([]);
+    }
+  }
+
+  async submitHighscore(name) {
+    const sum = this.pendingFinaleSummary;
+    if (!sum) return;
+    try {
+      const res = await fetch("api/highscores", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name,
+          score: sum.total_score,
+          total_moves: sum.total_moves,
+          time_seconds: sum.time_seconds,
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        this.pendingFinaleSummary = null;
+        this.ui.updateFinaleAfterSubmit(data);
+      }
+    } catch {
+      // Ignore network hiccup
+    }
   }
 
   refreshUI() {
@@ -513,7 +576,9 @@ class GoboAndGelApp {
     this.ui.renderCurrentAct(
       this.level,
       this.currentLevelIdx,
-      this.levels.length,
+      this.levels,
+      this.highestUnlockedIdx,
+      this.progress,
       isSolvedCue || this.solved,
       canPrev,
       canNext
@@ -538,7 +603,8 @@ class GoboAndGelApp {
       this.moves,
       this.currentLevelIdx === this.levels.length - 1,
       this.solved && !this.isTransitioning,
-      this.curtainChoice
+      this.curtainChoice,
+      this.lastCueScore
     );
   }
 
@@ -616,6 +682,20 @@ class GoboAndGelApp {
     window.addEventListener("keydown", (e) => {
       if (!this.level) return;
       if (e.target && ["INPUT", "TEXTAREA"].includes(e.target.tagName)) return;
+
+      if (e.key === "Escape") {
+        this.ui.closeModals();
+        return;
+      }
+
+      // Mute / Unmute Music & SFX shortcut ('M')
+      if (e.key.toLowerCase() === "m" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        this.toggleMute();
+        return;
+      }
+
+      if (this.ui.isAnyModalOpen()) return;
 
       // Curtain Up! dialog keyboard navigation (Arrow keys to cycle, Enter to confirm)
       if (this.solved && !this.isTransitioning) {

@@ -5,6 +5,7 @@ __pycache__/
 venv/
 env/
 progress.json
+highscores.txt
 .DS_Store
 Thumbs.db
 .idea/
