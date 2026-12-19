@@ -59,6 +59,7 @@ class GoboAndGelApp {
       onQuickSlotGel: (gid) => this.quickSlotGel(gid),
       onRemoveGel: (li, gi) => this.removeGel(li, gi),
       onToggleWorkLights: () => this.toggleWorkLights(),
+      onSetPeekTarget: (held) => this.setPeekTarget(held),
       onUndo: () => this.undo(),
       onReset: () => this.resetCue(),
       onToggleMute: () => this.toggleMute(),
@@ -232,6 +233,21 @@ class GoboAndGelApp {
   toggleWorkLights() {
     if (this.isTransitioning) return;
     this.workLightsToggled = !this.workLightsToggled;
+    this.audio.playSfx("blackout");
+    this.refreshUI();
+  }
+
+  setPeekTarget(held) {
+    if (this.isTransitioning || this.solved) {
+      if (this.workLightsHeld) {
+        this.workLightsHeld = false;
+        this.refreshUI();
+      }
+      return;
+    }
+    const want = !!held;
+    if (this.workLightsHeld === want) return;
+    this.workLightsHeld = want;
     this.audio.playSfx("blackout");
     this.refreshUI();
   }
@@ -507,7 +523,8 @@ class GoboAndGelApp {
       this.moves,
       this.workLights,
       this.undoStack.length > 0 && !this.solved,
-      this.audio.muted
+      this.audio.muted,
+      this.solved
     );
     this.ui.renderConsole(
       this.level,
@@ -529,7 +546,8 @@ class GoboAndGelApp {
     this.canvas.addEventListener("pointerdown", (e) => {
       if (!this.level || this.isTransitioning) return;
       const { x, y } = this.renderer.clientToStage(e.clientX, e.clientY);
-      const hit = this.renderer.hitTest(this.level, this.lampStates, x, y);
+      const isTouch = e.pointerType === "touch" || e.pointerType === "pen";
+      const hit = this.renderer.hitTest(this.level, this.lampStates, x, y, isTouch);
       if (!hit) return;
 
       if (hit.type === "lamp") {
@@ -708,9 +726,11 @@ class GoboAndGelApp {
     const unlock = () => {
       this.audio.unlock();
       window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("touchend", unlock);
       window.removeEventListener("keydown", unlock);
     };
     window.addEventListener("pointerdown", unlock);
+    window.addEventListener("touchend", unlock);
     window.addEventListener("keydown", unlock);
   }
 

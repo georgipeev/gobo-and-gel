@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Gobo &amp; Gel — Theater Lighting Booth</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎭</text></svg>" />
   <link rel="stylesheet" href="static/style.css" />
@@ -53,7 +54,19 @@
 
     <!-- Main 2.5D Theater Stage -->
     <main class="stage-wrap">
-      <canvas id="stageCanvas" width="1200" height="670"></canvas>
+      <div class="stage-frame">
+        <canvas id="stageCanvas" width="1200" height="670"></canvas>
+
+        <!-- Thumb-friendly Hold-to-Peek Target button (touch equivalent of holding Spacebar!) -->
+        <button
+          id="peekTargetBtn"
+          class="peek-target-btn"
+          type="button"
+          title="Press & hold to black out stage lights and inspect the target (same as holding Space)"
+        >
+          👁 Hold to Peek Target
+        </button>
+      </div>
 
       <!-- Curtain Up! Encore Overlay -->
       <div id="curtainOverlay" class="curtain-overlay hidden" role="dialog" aria-live="polite">
@@ -74,13 +87,14 @@
       <section class="console-panel dimmer-panel">
         <div class="panel-header">
           <span>Dimmer Board &amp; Rig</span>
-          <span class="panel-hint">
+          <span class="panel-hint desktop-hint">
             <kbd>1</kbd>–<kbd>3</kbd> Lamp ·
             <kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> Rail ·
             <kbd>Num 7</kbd>/<kbd>9</kbd> Slot ·
             <kbd>O</kbd> Power ·
             <kbd>R</kbd> <kbd>H</kbd> <kbd>V</kbd> Gobo
           </span>
+          <span class="panel-hint touch-hint">Drag lamps on rails · Hold 👁 to peek target</span>
         </div>
         <div id="dimmerRack" class="dimmer-rack"></div>
       </section>
@@ -88,7 +102,7 @@
       <section class="console-panel tray-panel">
         <div class="panel-header">
           <span>Gobo Case</span>
-          <span class="panel-hint">Drag or double-click</span>
+          <span class="panel-hint">Drag or tap to place</span>
         </div>
         <div id="goboTray" class="gobo-tray"></div>
       </section>
@@ -96,7 +110,7 @@
       <section id="gelPanel" class="console-panel gel-panel hidden">
         <div class="panel-header">
           <span>Gel Folio</span>
-          <span class="panel-hint">Subtractive filter</span>
+          <span class="panel-hint">Drag or tap to filter</span>
         </div>
         <div id="gelTray" class="gel-tray"></div>
       </section>
@@ -116,7 +130,7 @@
         <li><strong>Subtractive Gels (Act II, On Lamp):</strong> Gels filter a spotlight's channels via intersection (<code>Base &amp; Gel₁ &amp; Gel₂</code>). Stack <span class="c-y">Yellow</span> + <span class="c-m">Magenta</span> on a White lamp to get <strong>Red</strong>, <span class="c-y">Yellow</span> + <span class="c-c">Cyan</span> for <strong>Green</strong>, or <span class="c-c">Cyan</span> + <span class="c-m">Magenta</span> for <strong>Blue</strong>!</li>
         <li><strong>Pre-Set Battens &amp; Combination Rails:</strong> Drag spotlights along their brass tracks (or click stops / use arrow keys). Depth stops scale the beam cleanly: <strong>Upstage 0.5×</strong> (halved), <strong>Midstage 1×</strong> (normal), <strong>Downstage 2×</strong> (doubled).</li>
         <li><strong>Gobo Stacking &amp; Slot Shortcuts:</strong> Place gobos into lamp slots (drag, click-to-place, or double-click). Cycle slots on the selected lamp with <kbd>Numpad 7</kbd>/<kbd>Home</kbd> and <kbd>Numpad 9</kbd>/<kbd>PgUp</kbd> (or <kbd>[</kbd>/<kbd>]</kbd>). Rotate (<kbd>R</kbd>) or flip (<kbd>H</kbd>/<kbd>V</kbd>).</li>
-        <li><strong>Work Lights &amp; Dimmers:</strong> Toggle individual lamps (<kbd>O</kbd> or switch) or hold <kbd>Space</kbd> for <em>Work Lights</em> to black out stage lamps and inspect the dark target underneath.</li>
+        <li><strong>Work Lights &amp; Dimmers:</strong> Toggle individual lamps (<kbd>O</kbd> or switch), tap <em>Work Lights</em> to lock target view, or press &amp; hold <strong>👁 Hold to Peek Target</strong> (or hold <kbd>Space</kbd>) to momentarily black out stage lights and compare against the target.</li>
       </ul>
     </div>
   </div>

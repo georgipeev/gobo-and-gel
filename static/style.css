@@ -34,6 +34,18 @@ html, body {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+button,
+.tray-card,
+.gobo-slot,
+.gel-slot,
+.lamp-channel {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* ---------- Top Playbill Header ---------- */
@@ -283,17 +295,86 @@ kbd {
   align-items: center;
 }
 
+.stage-frame {
+  position: relative;
+  display: inline-block;
+  max-width: min(100%, 1180px);
+  line-height: 0;
+}
+
 #stageCanvas {
-  width: 100%;
-  max-width: 1180px;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: min(64vh, calc(100vh - 318px));
   aspect-ratio: 1200 / 670;
-  max-height: 66vh;
-  object-fit: contain;
   border-radius: 12px;
   border: 1px solid rgba(217, 172, 94, 0.36);
   box-shadow: 0 14px 44px rgba(0, 0, 0, 0.72), 0 0 28px rgba(136, 19, 55, 0.18);
   touch-action: none;
   display: block;
+}
+
+/* Thumb-friendly Hold-to-Peek Target pill (touch equivalent of holding Spacebar!) */
+.peek-target-btn {
+  position: absolute;
+  right: 14px;
+  bottom: 12px;
+  z-index: 8;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(242, 202, 120, 0.58);
+  background: rgba(16, 11, 22, 0.84);
+  backdrop-filter: blur(6px);
+  color: #fae3b8;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+  transition: transform 0.12s ease, background 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.peek-target-btn:hover {
+  border-color: #fde68a;
+  background: rgba(34, 24, 42, 0.92);
+}
+
+.peek-target-btn.active {
+  background: linear-gradient(180deg, #b45309 0%, #78350f 100%);
+  border-color: #fde68a;
+  color: #fffbeb;
+  box-shadow: 0 0 18px rgba(251, 191, 36, 0.55);
+  transform: scale(0.97);
+}
+
+.peek-target-btn.hidden {
+  display: none;
+}
+
+/* Floating touch drag-and-drop ghost (iPad / tablet) */
+.touch-drag-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  margin-left: -28px;
+  margin-top: -34px;
+  pointer-events: none;
+  z-index: 90;
+  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.78));
+  opacity: 0.92;
+  will-change: transform;
+}
+
+.touch-hint {
+  display: none;
 }
 
 /* ---------- Curtain Up! Celebration Banner ---------- */
@@ -889,13 +970,45 @@ kbd {
 .c-c { color: #2ef2ff; font-weight: 700; }
 .c-w { color: #ffffff; font-weight: 700; }
 
-@media (max-width: 1120px) {
-  .tray-panel {
-    flex: 1 1 260px;
+@media (max-width: 1180px) {
+  .topbar {
+    gap: 8px;
+    padding: 6px 10px;
+  }
+  .brand-sub {
+    display: none;
+  }
+  .brand-text h1 {
+    font-size: 16px;
+  }
+  .current-cue-pill {
+    flex: 0 0 236px;
+    width: 236px;
+    padding: 5px 10px;
+    font-size: 11.5px;
+  }
+  .top-actions {
+    gap: 4px;
+  }
+  .top-actions .btn {
+    padding: 5px 8px;
+    font-size: 11.5px;
+  }
+  .playbill-titles {
+    flex: 0 0 330px;
+    width: 330px;
+  }
+  .tray-panel,
+  .gel-panel {
+    flex: 1 1 240px;
   }
 }
 
 @media (max-width: 900px) {
+  .current-cue-pill {
+    flex: 0 0 250px;
+    width: 250px;
+  }
   .playbill-strip {
     height: auto;
     min-height: 64px;
@@ -908,5 +1021,73 @@ kbd {
   }
   .briefing {
     text-align: left;
+    max-width: 100%;
+  }
+}
+
+/* iPad / Tablet touch ergonomics: larger tap targets & touch-tailored hints */
+@media (pointer: coarse) {
+  .desktop-hint,
+  kbd {
+    display: none;
+  }
+  .touch-hint {
+    display: inline;
+  }
+  .btn {
+    min-height: 36px;
+    padding: 7px 12px;
+    font-size: 13px;
+  }
+  .btn-icon {
+    width: 36px;
+    padding: 7px 0;
+  }
+  .peek-target-btn {
+    padding: 11px 16px;
+    font-size: 13.5px;
+    bottom: 14px;
+  }
+  .dimmer-switch {
+    padding: 6px 12px;
+    font-size: 11px;
+  }
+  .nav-btn {
+    width: 34px;
+    height: 34px;
+    font-size: 13px;
+  }
+  .gobo-slot {
+    flex: 0 0 136px;
+    width: 136px;
+    min-height: 88px;
+    padding: 7px 6px 6px;
+  }
+  .tool-btn {
+    width: 29px;
+    height: 29px;
+    font-size: 14px;
+  }
+  .slot-tools {
+    gap: 4px;
+  }
+  .gel-slot {
+    flex: 0 0 72px;
+    width: 72px;
+    min-height: 88px;
+  }
+  .gel-rm {
+    width: 26px;
+    height: 26px;
+    font-size: 14px;
+  }
+  .tray-card {
+    width: 90px;
+    padding: 8px 6px 6px;
+    touch-action: none;
+  }
+  .slot-preview,
+  .gel-slot-inner {
+    touch-action: none;
   }
 }

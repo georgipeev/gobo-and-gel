@@ -315,13 +315,15 @@ export class TheaterRenderer {
     };
   }
 
-  hitTest(level, lampStates, sx, sy) {
+  hitTest(level, lampStates, sx, sy, isTouch = false) {
     if (this.curtainClosed > 0.25) return null;
+    const lampPad = isTouch ? 42 : 32;
+    const stopPad = isTouch ? 28 : 18;
     for (let i = level.lamps.length - 1; i >= 0; i--) {
       const vp = this.lampVisualPos[i] || this.getStopStagePos(level, i, lampStates[i].stopIndex);
       const dx = sx - vp.x;
       const dy = sy - (vp.y - 10 * vp.scale);
-      if (Math.hypot(dx, dy) <= 32 * vp.scale) {
+      if (Math.hypot(dx, dy) <= lampPad * vp.scale) {
         return { type: "lamp", lampIndex: i };
       }
     }
@@ -329,7 +331,7 @@ export class TheaterRenderer {
       const stops = level.lamps[i].stops;
       for (let s = 0; s < stops.length; s++) {
         const p = this.getStopStagePos(level, i, s);
-        if (Math.hypot(sx - p.x, sy - p.y) <= 18) {
+        if (Math.hypot(sx - p.x, sy - p.y) <= stopPad) {
           return { type: "stop", lampIndex: i, stopIndex: s };
         }
       }
