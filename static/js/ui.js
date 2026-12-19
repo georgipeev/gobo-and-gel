@@ -65,6 +65,8 @@ export class BoothUI {
     this.suppressNextClick = false;
 
     this.els = {
+      boothShell: document.querySelector(".booth-shell"),
+      consoleEl: document.querySelector(".console"),
       prevCueBtn: document.getElementById("prevCueBtn"),
       nextNavBtn: document.getElementById("nextNavBtn"),
       currentCueBadge: document.getElementById("currentCueBadge"),
@@ -295,6 +297,17 @@ export class BoothUI {
         if (gid) placedGelLoc[gid] = { lampIndex: li, gelSlotIndex: gi };
       });
     });
+
+    // Mark dense multi-lamp cues (e.g. Cue 12: 3 lamps with stacked gobos + stacked gels)
+    // so all 3 lamps fit cleanly on ONE row and Gobo Case + Gel Folio sit side-by-side beneath
+    const totalLampSlots = level.lamps.reduce(
+      (sum, l) => sum + (l.goboSlots || 0) + (l.gelSlots || 0),
+      0
+    );
+    const isDenseCue = level.lamps.length >= 3 && totalLampSlots >= 10;
+    if (this.els.boothShell) {
+      this.els.boothShell.classList.toggle("dense-cue", isDenseCue);
+    }
 
     // 1. Render Dimmer & Spotlight Channels
     this.els.dimmerRack.innerHTML = "";

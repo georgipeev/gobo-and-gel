@@ -1025,6 +1025,213 @@ kbd {
   }
 }
 
+/* ---------- Compact Layout for Dense Finale Cues (e.g., Cue 12: 3 lamps × 2 gobos + 2 gels) ---------- */
+.booth-shell.dense-cue #stageCanvas {
+  max-height: min(52vh, calc(100vh - 432px));
+}
+
+.booth-shell.dense-cue .console {
+  max-width: 1260px;
+  gap: 8px;
+}
+
+/* Row 1: All 3 lamps side-by-side in ONE single clean row */
+.booth-shell.dense-cue .dimmer-panel {
+  flex: 1 1 100%;
+  width: 100%;
+  padding: 6px 10px 8px;
+}
+
+.booth-shell.dense-cue .dimmer-rack {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.booth-shell.dense-cue .lamp-channel {
+  width: 100%;
+  min-width: 0;
+  padding: 6px 8px;
+  gap: 5px;
+}
+
+.booth-shell.dense-cue .gobo-slots {
+  flex: 1 1 auto;
+  gap: 5px;
+}
+
+.booth-shell.dense-cue .gobo-slot {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 86px;
+  min-height: 70px;
+  padding: 5px 4px 4px;
+  gap: 4px;
+}
+
+.booth-shell.dense-cue .gobo-slot .gobo-svg {
+  width: 34px;
+  height: 34px;
+}
+
+.booth-shell.dense-cue .tool-btn {
+  width: 19px;
+  height: 19px;
+  font-size: 11px;
+}
+
+/* Stack the 2 gel slots vertically as sleek horizontal filter strips beside the gobos */
+.booth-shell.dense-cue .gel-slots {
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  padding-left: 6px;
+  flex-shrink: 0;
+}
+
+.booth-shell.dense-cue .gel-slot {
+  flex: 1 1 0;
+  width: 78px;
+  min-height: 33px;
+  flex-direction: row;
+  justify-content: space-between;
+  padding: 3px 5px;
+  gap: 4px;
+}
+
+.booth-shell.dense-cue .gel-slot.empty {
+  justify-content: center;
+}
+
+.booth-shell.dense-cue .gel-slot.empty br,
+.booth-shell.dense-cue .gel-slot.empty small {
+  display: none;
+}
+
+.booth-shell.dense-cue .gel-slot-inner {
+  flex-direction: row;
+  gap: 4px;
+}
+
+.booth-shell.dense-cue .gel-slot-name {
+  display: none;
+}
+
+.booth-shell.dense-cue .gel-swatch.small {
+  width: 38px;
+  height: 22px;
+  border-radius: 5px;
+}
+
+.booth-shell.dense-cue .gel-rm {
+  width: 19px;
+  height: 19px;
+}
+
+/* Row 2: Gobo Case & Gel Folio side-by-side in one compact single-row strip */
+.booth-shell.dense-cue .tray-panel,
+.booth-shell.dense-cue .gel-panel {
+  flex: 1 1 420px;
+  padding: 6px 10px 8px;
+}
+
+.booth-shell.dense-cue .gobo-tray,
+.booth-shell.dense-cue .gel-tray {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 6px;
+}
+
+.booth-shell.dense-cue .tray-card,
+.booth-shell.dense-cue .gel-card {
+  flex: 1 1 72px;
+  min-width: 70px;
+  max-width: 92px;
+  padding: 5px 4px 4px;
+  gap: 2px;
+}
+
+.booth-shell.dense-cue .tray-card .gobo-svg {
+  width: 34px;
+  height: 34px;
+}
+
+.booth-shell.dense-cue .gel-card .gel-swatch {
+  width: 38px;
+  height: 28px;
+}
+
+.booth-shell.dense-cue .tray-name {
+  font-size: 9.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+@media (max-width: 1180px) {
+  .booth-shell.dense-cue .lamp-channel {
+    padding: 5px 6px;
+  }
+  .booth-shell.dense-cue .lamp-body {
+    gap: 4px;
+  }
+  .booth-shell.dense-cue .nav-btn {
+    width: 20px;
+    height: 20px;
+    font-size: 9px;
+  }
+  .booth-shell.dense-cue .gobo-slots {
+    gap: 4px;
+  }
+  .booth-shell.dense-cue .gobo-slot {
+    min-width: 74px;
+    padding: 4px 3px 3px;
+  }
+  .booth-shell.dense-cue .gobo-slot .gobo-svg {
+    width: 30px;
+    height: 30px;
+  }
+  .booth-shell.dense-cue .slot-tools {
+    gap: 2px;
+  }
+  .booth-shell.dense-cue .tool-btn {
+    width: 17px;
+    height: 17px;
+    font-size: 10px;
+  }
+  .booth-shell.dense-cue .gel-slots {
+    padding-left: 4px;
+  }
+  .booth-shell.dense-cue .gel-slot {
+    width: 62px;
+    padding: 2px 4px;
+    gap: 3px;
+  }
+  .booth-shell.dense-cue .gel-swatch.small {
+    width: 32px;
+    height: 20px;
+  }
+  .booth-shell.dense-cue .gel-pips {
+    font-size: 8.5px;
+    padding: 0 2px;
+  }
+  .booth-shell.dense-cue .gel-rm {
+    width: 17px;
+    height: 17px;
+  }
+}
+
+@media (max-width: 1000px) {
+  .booth-shell.dense-cue .dimmer-rack {
+    grid-template-columns: repeat(auto-fit, minmax(295px, 1fr));
+  }
+  .booth-shell.dense-cue .gobo-tray,
+  .booth-shell.dense-cue .gel-tray {
+    flex-wrap: wrap;
+  }
+}
+
 /* iPad / Tablet touch ergonomics: larger tap targets & touch-tailored hints */
 @media (pointer: coarse) {
   .desktop-hint,
