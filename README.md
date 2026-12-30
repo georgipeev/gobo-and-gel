@@ -41,17 +41,17 @@ Place this folder alongside `webhub` and run `python hub.py` — **Gobo & Gel** 
 
 ### Standalone
 ```bash
-pip install -r requirements.txt
-python server.py
+uv sync
+uv run python server.py
 # Open http://127.0.0.1:8091/
 ```
 
 ## Verification & Audio Generation
 - Verify all level solutions and anti-shortcut invariants:
   ```bash
-  python levels.py
+  uv run python levels.py
   ```
 - Regenerate the 6 stereo play soundtracks and theater SFX (requires `numpy`):
   ```bash
-  python generate_audio.py
+  uv run --extra audio python generate_audio.py
   ```
